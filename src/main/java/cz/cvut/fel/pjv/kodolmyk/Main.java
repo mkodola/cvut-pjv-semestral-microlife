@@ -30,12 +30,10 @@ public class Main extends Application {
         // basic render
         render(gc);
 
-        // Пустой контейнер под правую панель (ширина 240px)
         VBox rightPanelPlaceholder = new VBox();
         rightPanelPlaceholder.setPrefWidth(RIGHT_PANEL_WIDTH);
         rightPanelPlaceholder.setStyle("-fx-background-color: #1A1A1A; -fx-border-color: #2A2A2A; -fx-border-width: 0 0 0 1;");
 
-        // Пустой контейнер под нижнюю панель (высота 100px)
         HBox bottomPanelPlaceholder = new HBox();
         bottomPanelPlaceholder.setPrefHeight(BOTTOM_PANEL_HEIGHT);
         bottomPanelPlaceholder.setStyle("-fx-background-color: #1A1A1A; -fx-border-color: #2A2A2A; -fx-border-width: 1 0 0 0;");

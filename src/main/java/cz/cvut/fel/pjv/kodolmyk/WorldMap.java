@@ -1,10 +1,12 @@
 package cz.cvut.fel.pjv.kodolmyk;
+import java.util.Random;
 
 //manages the simulation grid state
 public class WorldMap {
     private final int width;
     private final int height;
     private final CellType[][] grid;
+    private final Random random = new Random();
 
     public WorldMap(int width, int height) {
         this.width = width;
@@ -44,6 +46,32 @@ public class WorldMap {
         return grid[coords.x()][coords.y()];
     }
 
+    public void setCell(Coordinates coords, CellType type) {
+        if (coords.x() >= 0 && coords.x() < width && coords.y() >= 0 && coords.y() < height) {
+            grid[coords.x()][coords.y()] = type;
+        }
+    }
+
+    public void spawnFood() {
+        spawnResource(CellType.FOOD);
+    }
+
+    public void spawnPoison() {
+        spawnResource(CellType.POISON);
+    }
+
+    private void spawnResource(CellType type) {
+        int attempts = 0;
+        while (attempts < 100) {
+            int x = random.nextInt(width);
+            int y = random.nextInt(height);
+            if (grid[x][y] == CellType.EMPTY) {
+                grid[x][y] = type;
+                break;
+            }
+            attempts++;
+        }
+    }
     public int getWidth() { return width; }
     public int getHeight() { return height; }
 }
