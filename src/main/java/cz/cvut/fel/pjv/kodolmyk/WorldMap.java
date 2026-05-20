@@ -19,7 +19,18 @@ public class WorldMap {
                 //outer walls building
                 if (x == 0 || x == width - 1 || y == 0 || y == height - 1) {
                     grid[x][y] = CellType.WALL;
-                } else {
+
+                }
+                //inside walls (2)
+                else if (x == 16 && y <= 12) {
+                    grid[x][y] = CellType.WALL;
+                }
+
+                else if (x == 32 && y >= 12 && y <= 24) {
+                    grid[x][y] = CellType.WALL;
+                }
+
+                else {
                     grid[x][y] = CellType.EMPTY;
                 }
             }
