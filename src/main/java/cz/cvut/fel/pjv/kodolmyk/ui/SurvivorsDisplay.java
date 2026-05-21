@@ -18,8 +18,8 @@ public class SurvivorsDisplay {
 
     private static final String EMPTY_STYLE =
             "-fx-background-color: #222222; -fx-border-color: #333333; -fx-border-radius: 3; -fx-background-radius: 3;";
-    private static final String ALIVE_STYLE_SUFFIX =
-            "; -fx-border-color: white; -fx-border-width: 0.5; -fx-border-radius: 3; -fx-background-radius: 3;";
+    private static final String ALIVE_BOX_STYLE =
+            "-fx-background-color: %s; -fx-border-color: white; -fx-border-width: 0.5; -fx-border-radius: 3; -fx-background-radius: 3;";
 
     private final VBox[] survivorBoxes = new VBox[8];
     private final Label[] healthLabels = new Label[8];
@@ -67,11 +67,11 @@ public class SurvivorsDisplay {
                 final Bio bot = survivors.get(i);
                 healthLabels[i].setText(String.valueOf(bot.getHealth()));
                 genLabels[i].setText(String.valueOf(bot.getSurvivalCount()));
-                // Convert JavaFX Color float components to a CSS hex string for the inline style
+                // Convert JavaFX Color float components to a CSS hex string and inject into the style template
                 final Color c = bot.getColor();
-                final String hex = String.format("#%02X%02X%02X",
-                        (int)(c.getRed()*255), (int)(c.getGreen()*255), (int)(c.getBlue()*255));
-                survivorBoxes[i].setStyle("-fx-background-color: " + hex + ALIVE_STYLE_SUFFIX);
+                survivorBoxes[i].setStyle(String.format(ALIVE_BOX_STYLE,
+                        String.format("#%02X%02X%02X",
+                                (int)(c.getRed()*255), (int)(c.getGreen()*255), (int)(c.getBlue()*255))));
             } else {
                 healthLabels[i].setText("-");
                 genLabels[i].setText("-");
