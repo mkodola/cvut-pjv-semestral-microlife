@@ -1,8 +1,12 @@
-package cz.cvut.fel.pjv.kodolmyk;
+package cz.cvut.fel.pjv.kodolmyk.engine;
+
+import cz.cvut.fel.pjv.kodolmyk.entity.Bio;
+import cz.cvut.fel.pjv.kodolmyk.entity.Direction;
+import cz.cvut.fel.pjv.kodolmyk.entity.Genome;
+import cz.cvut.fel.pjv.kodolmyk.world.CellType;
 
 import java.util.List;
 
-//data transfer object for file storage
 public class SimulationSnapshot {
     private int currentGeneration;
     private int totalSteps;
@@ -11,10 +15,10 @@ public class SimulationSnapshot {
     private List<BotData> bots;
     private List<CellData> modifiedCells;
 
-    //default constructor required by Jackson for deserialization
     public SimulationSnapshot() {}
 
-    public SimulationSnapshot(int currentGeneration, int totalSteps, int mapWidth, int mapHeight, List<BotData> bots, List<CellData> modifiedCells) {
+    public SimulationSnapshot(int currentGeneration, int totalSteps, int mapWidth, int mapHeight,
+                               List<BotData> bots, List<CellData> modifiedCells) {
         this.currentGeneration = currentGeneration;
         this.totalSteps = totalSteps;
         this.mapWidth = mapWidth;
@@ -23,32 +27,22 @@ public class SimulationSnapshot {
         this.modifiedCells = modifiedCells;
     }
 
-    //getters and setters
     public int getCurrentGeneration() { return currentGeneration; }
-    public void setCurrentGeneration(int currentGeneration) { this.currentGeneration = currentGeneration; }
-
+    public void setCurrentGeneration(int v) { this.currentGeneration = v; }
     public int getTotalSteps() { return totalSteps; }
-    public void setTotalSteps(int totalSteps) { this.totalSteps = totalSteps; }
-
+    public void setTotalSteps(int v) { this.totalSteps = v; }
     public int getMapWidth() { return mapWidth; }
-    public void setMapWidth(int mapWidth) { this.mapWidth = mapWidth; }
-
+    public void setMapWidth(int v) { this.mapWidth = v; }
     public int getMapHeight() { return mapHeight; }
-    public void setMapHeight(int mapHeight) { this.mapHeight = mapHeight; }
-
+    public void setMapHeight(int v) { this.mapHeight = v; }
     public List<BotData> getBots() { return bots; }
     public void setBots(List<BotData> bots) { this.bots = bots; }
-
     public List<CellData> getModifiedCells() { return modifiedCells; }
-    public void setModifiedCells(List<CellData> modifiedCells) { this.modifiedCells = modifiedCells; }
+    public void setModifiedCells(List<CellData> cells) { this.modifiedCells = cells; }
 
-    //helper subclass for flat mapping entity state data
     public static class BotData {
-        private int x, y;
-        private int health;
+        private int x, y, health, instructionPointer, survivalCount;
         private Direction direction;
-        private int instructionPointer;
-        private int survivalCount;
         private boolean mutated;
         private int[] instructions;
 
@@ -86,7 +80,6 @@ public class SimulationSnapshot {
         public void setInstructions(int[] inst) { this.instructions = inst; }
     }
 
-    //helper subclass to store custom changes to map layout
     public static class CellData {
         private int x, y;
         private CellType type;

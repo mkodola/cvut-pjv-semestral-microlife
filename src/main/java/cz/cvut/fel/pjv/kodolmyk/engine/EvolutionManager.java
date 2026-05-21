@@ -1,10 +1,15 @@
-package cz.cvut.fel.pjv.kodolmyk;
+package cz.cvut.fel.pjv.kodolmyk.engine;
+
+import cz.cvut.fel.pjv.kodolmyk.entity.Bio;
+import cz.cvut.fel.pjv.kodolmyk.entity.Genome;
+import cz.cvut.fel.pjv.kodolmyk.world.CellType;
+import cz.cvut.fel.pjv.kodolmyk.world.Coordinates;
+import cz.cvut.fel.pjv.kodolmyk.world.WorldMap;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-// manages natural selection, parent cloning, and mutant breeding
 public class EvolutionManager {
     public static final int MAX_BIOS_COUNT = 64;
     public static final int END_BIOS_LIVE = 8;
@@ -25,41 +30,26 @@ public class EvolutionManager {
                 .toList();
 
         List<Bio> nextGenerationBots = new ArrayList<>();
-        if (survivors.isEmpty()) {
-            return nextGenerationBots;
-        }
+        if (survivors.isEmpty()) return nextGenerationBots;
 
         for (Bio parent : survivors) {
             Bio upgradedParent = new Bio(parent.getPosition()) {
-                @Override
-                public int getSurvivalCount() {
-                    return parent.getSurvivalCount() + 1;
-                }
-                @Override
-                public Genome getGenome() {
-                    return parent.getGenome();
-                }
-                @Override
-                public boolean isMutated() {
-                    return parent.isMutated();
-                }
+                @Override public int getSurvivalCount() { return parent.getSurvivalCount() + 1; }
+                @Override public Genome getGenome() { return parent.getGenome(); }
+                @Override public boolean isMutated() { return parent.isMutated(); }
             };
             Bio refreshedParent = new Bio(parent.getPosition(), upgradedParent, false);
             refreshedParent.setMutated(parent.isMutated());
             nextGenerationBots.add(refreshedParent);
 
-            //clone identical children
             for (int i = 0; i < CHILDREN_PER_SURVIVOR; i++) {
                 nextGenerationBots.add(new Bio(parent.getPosition(), upgradedParent, false));
             }
-
-            //spawn mutants
             for (int i = 0; i < MUTANT_COUNT; i++) {
                 nextGenerationBots.add(new Bio(parent.getPosition(), parent, true));
             }
         }
 
-        //relocate all new bots onto empty random cells
         List<Bio> finalizedBots = new ArrayList<>();
         for (Bio newBot : nextGenerationBots) {
             boolean placed = false;
@@ -74,7 +64,6 @@ public class EvolutionManager {
                 }
             }
         }
-
         return finalizedBots;
     }
 }

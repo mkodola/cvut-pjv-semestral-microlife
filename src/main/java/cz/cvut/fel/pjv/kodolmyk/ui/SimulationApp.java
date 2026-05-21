@@ -1,0 +1,120 @@
+package cz.cvut.fel.pjv.kodolmyk.ui;
+
+import cz.cvut.fel.pjv.kodolmyk.engine.SimulationEngine;
+import cz.cvut.fel.pjv.kodolmyk.world.CellType;
+import cz.cvut.fel.pjv.kodolmyk.world.Coordinates;
+import cz.cvut.fel.pjv.kodolmyk.world.WorldMap;
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.layout.BorderPane;
+import javafx.stage.Stage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class SimulationApp extends Application {
+
+    private static final Logger log = LoggerFactory.getLogger(SimulationApp.class);
+    private static final int GRID_WIDTH = 64;
+    private static final int GRID_HEIGHT = 36;
+    private static final int CELL_SIZE = 18;
+    private static final int RIGHT_PANEL_WIDTH = 260;
+    private static final int BOTTOM_PANEL_HEIGHT = 160;
+
+    private final WorldMap worldMap = new WorldMap(GRID_WIDTH, GRID_HEIGHT);
+    private UiController uiController;
+    private SimulationRenderer renderer;
+
+    @Override
+    public void start(Stage primaryStage) {
+        int canvasWidth = GRID_WIDTH * CELL_SIZE;
+        int canvasHeight = GRID_HEIGHT * CELL_SIZE;
+
+        for (int i = 0; i < 60; i++) worldMap.spawnFood();
+        for (int i = 0; i < 60; i++) worldMap.spawnPoison();
+
+        uiController = new UiController(worldMap, new SimulationEngine(worldMap));
+        renderer = new SimulationRenderer(worldMap, CELL_SIZE);
+
+        Canvas canvas = new Canvas(canvasWidth, canvasHeight);
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+
+        javafx.event.EventHandler<javafx.scene.input.MouseEvent> handleWallDrawing = event -> {
+            String mode = uiController.getMouseMode();
+            if ("NONE".equals(mode)) return;
+            int cellX = (int) (event.getX() / CELL_SIZE);
+            int cellY = (int) (event.getY() / CELL_SIZE);
+            if (cellX <= 0 || cellX >= GRID_WIDTH - 1 || cellY <= 0 || cellY >= GRID_HEIGHT - 1) return;
+            Coordinates targetPos = new Coordinates(cellX, cellY);
+            if ("WALL".equals(mode)) {
+                worldMap.setCell(targetPos, CellType.WALL);
+            } else if ("ERASE".equals(mode) && worldMap.checkCell(targetPos) == CellType.WALL) {
+                worldMap.setCell(targetPos, CellType.EMPTY);
+            }
+        };
+
+        canvas.setOnMousePressed(handleWallDrawing);
+        canvas.setOnMouseDragged(handleWallDrawing);
+
+        initGameLoop(gc);
+
+        BorderPane root = uiController.buildLayout(canvas);
+        Scene scene = new Scene(root, canvasWidth + RIGHT_PANEL_WIDTH, canvasHeight + BOTTOM_PANEL_HEIGHT);
+
+        scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == javafx.scene.input.KeyCode.UP) {
+                uiController.incrementSpeed();
+                uiController.updatePanels();
+                event.consume();
+            } else if (event.getCode() == javafx.scene.input.KeyCode.DOWN) {
+                uiController.decrementSpeed();
+                uiController.updatePanels();
+                event.consume();
+            }
+        });
+
+        primaryStage.setTitle("Evolution Simulation");
+        primaryStage.setScene(scene);
+        try (java.io.InputStream iconStream = getClass().getResourceAsStream("/icon.png")) {
+            if (iconStream != null) {
+                primaryStage.getIcons().add(new javafx.scene.image.Image(iconStream));
+            }
+        } catch (Exception e) {
+            log.warn("Could not load application icon stream data: {}", e.getMessage());
+        }
+        primaryStage.setMaximized(true);
+        primaryStage.show();
+    }
+
+    private void initGameLoop(GraphicsContext gc) {
+        javafx.concurrent.ScheduledService<Void> simulationService = new javafx.concurrent.ScheduledService<>() {
+            @Override
+            protected javafx.concurrent.Task<Void> createTask() {
+                return new javafx.concurrent.Task<>() {
+                    @Override
+                    protected Void call() {
+                        int level = uiController.getSpeedLevel();
+                        if (level == 0) return null;
+                        SimulationEngine engine = uiController.getSimulationEngine();
+                        int steps = switch (level) {
+                            case 2 -> 10;
+                            case 3 -> 100;
+                            case 4 -> 1000;
+                            case 5 -> 10000;
+                            default -> 1;
+                        };
+                        for (int i = 0; i < steps; i++) engine.nextTick();
+                        return null;
+                    }
+                };
+            }
+        };
+        simulationService.setOnSucceeded(_ -> {
+            renderer.render(gc, uiController.getSimulationEngine());
+            uiController.updatePanels();
+        });
+        simulationService.setPeriod(javafx.util.Duration.millis(50));
+        simulationService.start();
+    }
+}

@@ -1,11 +1,17 @@
-package cz.cvut.fel.pjv.kodolmyk;
+package cz.cvut.fel.pjv.kodolmyk.engine;
+
+import cz.cvut.fel.pjv.kodolmyk.entity.Bio;
+import cz.cvut.fel.pjv.kodolmyk.entity.Direction;
+import cz.cvut.fel.pjv.kodolmyk.world.CellType;
+import cz.cvut.fel.pjv.kodolmyk.world.Coordinates;
+import cz.cvut.fel.pjv.kodolmyk.world.WorldMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-//handles individual bot behavior by parsing and executing genome instructions
+
 public class ActionHandler {
     public static final int HEALTH_PLUS = 10;
-    private final WorldMap worldMap;
     private static final Logger log = LoggerFactory.getLogger(ActionHandler.class);
+    private final WorldMap worldMap;
 
     public ActionHandler(WorldMap worldMap) {
         this.worldMap = worldMap;
@@ -13,22 +19,20 @@ public class ActionHandler {
 
     public void executeBotBehavior(Bio bot) {
         int executionCycles = 0;
-
         while (executionCycles < 10) {
             executionCycles++;
             int currentCommand = bot.getGenome().getCommand(bot.getInstructionPointer());
-
-            if (currentCommand < 8) { // 0..7: Move action
+            if (currentCommand < 8) {
                 handleMove(bot, currentCommand);
                 return;
-            } else if (currentCommand < 16) { // 8..15: Grab/Transform action
+            } else if (currentCommand < 16) {
                 handleFire(bot, currentCommand - 8);
                 return;
-            } else if (currentCommand < 24) { // 16..23: Look around
+            } else if (currentCommand < 24) {
                 handleLook(bot, currentCommand - 16);
-            } else if (currentCommand < 32) { // 24..31: Rotate direction
+            } else if (currentCommand < 32) {
                 handleRotate(bot, currentCommand - 24);
-            } else { // 32..63: Unconditional jump
+            } else {
                 bot.setInstructionPointer(bot.getInstructionPointer() + currentCommand);
             }
         }
@@ -38,7 +42,6 @@ public class ActionHandler {
     private void handleMove(Bio bot, int relativeDirection) {
         Coordinates targetPos = getTargetCoordinates(bot, relativeDirection);
         CellType targetCell = worldMap.checkCell(targetPos);
-
         if (targetCell == CellType.EMPTY) {
             bot.setPosition(targetPos);
             bot.setHealth(bot.getHealth() - 1);
@@ -61,7 +64,6 @@ public class ActionHandler {
     private void handleFire(Bio bot, int relativeDirection) {
         Coordinates targetPos = getTargetCoordinates(bot, relativeDirection);
         CellType targetCell = worldMap.checkCell(targetPos);
-
         if (targetCell == CellType.FOOD) {
             worldMap.setCell(targetPos, CellType.EMPTY);
             bot.setHealth(bot.getHealth() + HEALTH_PLUS);
@@ -69,7 +71,6 @@ public class ActionHandler {
         } else if (targetCell == CellType.POISON) {
             worldMap.setCell(targetPos, CellType.FOOD);
         }
-
         bot.setHealth(bot.getHealth() - 1);
         bot.setInstructionPointer(bot.getInstructionPointer() + targetCell.ordinal() + 1);
     }
@@ -81,15 +82,13 @@ public class ActionHandler {
     }
 
     private void handleRotate(Bio bot, int commandValue) {
-        int currentDirIndex = bot.getDirection().ordinal();
-        int newDirIndex = Math.floorMod(currentDirIndex + commandValue, 8);
+        int newDirIndex = Math.floorMod(bot.getDirection().ordinal() + commandValue, 8);
         bot.setDirection(Direction.values()[newDirIndex]);
         bot.setInstructionPointer(bot.getInstructionPointer() + 1);
     }
 
     private Coordinates getTargetCoordinates(Bio bot, int relativeDirection) {
-        int currentDirIndex = bot.getDirection().ordinal();
-        int absoluteDirIndex = Math.floorMod(currentDirIndex + relativeDirection, 8);
+        int absoluteDirIndex = Math.floorMod(bot.getDirection().ordinal() + relativeDirection, 8);
         Direction targetDirection = Direction.values()[absoluteDirIndex];
         return bot.getPosition().add(targetDirection.getDx(), targetDirection.getDy());
     }

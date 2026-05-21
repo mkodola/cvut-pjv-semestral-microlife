@@ -1,0 +1,67 @@
+package cz.cvut.fel.pjv.kodolmyk.ui;
+
+import cz.cvut.fel.pjv.kodolmyk.entity.Bio;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+
+import java.util.List;
+
+public class SurvivorsDisplay {
+
+    private static final String EMPTY_STYLE =
+            "-fx-background-color: #222222; -fx-border-color: #333333; -fx-border-radius: 3; -fx-background-radius: 3;";
+    private static final String ALIVE_STYLE_SUFFIX =
+            "; -fx-border-color: white; -fx-border-width: 0.5; -fx-border-radius: 3; -fx-background-radius: 3;";
+
+    private final VBox[] survivorBoxes = new VBox[8];
+    private final Label[] healthLabels = new Label[8];
+    private final Label[] genLabels = new Label[8];
+
+    public VBox build() {
+        VBox wrapper = new VBox(8);
+        wrapper.setAlignment(Pos.CENTER);
+        Label title = new Label("SURVIVORS IN LATEST ITERATION:");
+        title.setTextFill(Color.web("#999999"));
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 12));
+        HBox row = new HBox(8);
+        for (int i = 0; i < 8; i++) {
+            survivorBoxes[i] = new VBox(2);
+            survivorBoxes[i].setPrefSize(45, 55);
+            survivorBoxes[i].setAlignment(Pos.CENTER);
+            survivorBoxes[i].setStyle(EMPTY_STYLE);
+            healthLabels[i] = new Label("-");
+            healthLabels[i].setFont(Font.font("Arial", FontWeight.BOLD, 14));
+            healthLabels[i].setTextFill(Color.WHITE);
+            genLabels[i] = new Label("-");
+            genLabels[i].setFont(Font.font("Arial", FontWeight.NORMAL, 11));
+            genLabels[i].setTextFill(Color.web("#BBBBBB"));
+            survivorBoxes[i].getChildren().addAll(healthLabels[i], genLabels[i]);
+            row.getChildren().add(survivorBoxes[i]);
+        }
+        wrapper.getChildren().addAll(title, row);
+        return wrapper;
+    }
+
+    public void update(List<Bio> survivors) {
+        for (int i = 0; i < 8; i++) {
+            if (i < survivors.size()) {
+                Bio bot = survivors.get(i);
+                healthLabels[i].setText(String.valueOf(bot.getHealth()));
+                genLabels[i].setText(String.valueOf(bot.getSurvivalCount()));
+                Color c = bot.getColor();
+                String hex = String.format("#%02X%02X%02X",
+                        (int)(c.getRed()*255), (int)(c.getGreen()*255), (int)(c.getBlue()*255));
+                survivorBoxes[i].setStyle("-fx-background-color: " + hex + ALIVE_STYLE_SUFFIX);
+            } else {
+                healthLabels[i].setText("-");
+                genLabels[i].setText("-");
+                survivorBoxes[i].setStyle(EMPTY_STYLE);
+            }
+        }
+    }
+}

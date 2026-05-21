@@ -1,5 +1,6 @@
 package cz.cvut.fel.pjv.kodolmyk;
 
+import cz.cvut.fel.pjv.kodolmyk.entity.Genome;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -8,11 +9,8 @@ public class GenomeTest {
     @Test
     public void testGenomeInitializationLength() {
         Genome genome = new Genome();
-
-        //verify all 64 memory cells are accessible and return valid commands
         for (int i = 0; i < Genome.MIND_SIZE; i++) {
             int command = genome.getCommand(i);
-            //verify command values are within simulation bounds (0..63)
             assertTrue(command >= 0 && command < 64, "Command value must be between 0 and 63");
         }
     }
@@ -21,50 +19,30 @@ public class GenomeTest {
     public void testGenomeConstructorCreatesRandomInstructions() {
         Genome genome1 = new Genome();
         Genome genome2 = new Genome();
-
         int identicalCount = 0;
         for (int i = 0; i < Genome.MIND_SIZE; i++) {
-            if (genome1.getCommand(i) == genome2.getCommand(i)) {
-                identicalCount++;
-            }
+            if (genome1.getCommand(i) == genome2.getCommand(i)) identicalCount++;
         }
-
-        //two independently generated random genomes should not be completely identical
         assertTrue(identicalCount < Genome.MIND_SIZE, "Two random genomes should have different instructions");
     }
 
     @Test
     public void testGetCommandModuloProtection() {
         Genome genome = new Genome();
-
-        //verify out-of-bounds protection via cyclic Math.floorMod reading
-        int commandAtZero = genome.getCommand(0);
-        int commandAt64 = genome.getCommand(64); // 64 % 64 = 0
-        int commandAtMinus1 = genome.getCommand(-1); // -1 % 64 = 63
-        int commandAt63 = genome.getCommand(63);
-
-        assertEquals(commandAtZero, commandAt64, "Address 64 should cycle back to address 0");
-        assertEquals(commandAt63, commandAtMinus1, "Address -1 should cycle back to address 63");
+        assertEquals(genome.getCommand(0), genome.getCommand(64), "Address 64 should cycle back to address 0");
+        assertEquals(genome.getCommand(63), genome.getCommand(-1), "Address -1 should cycle back to address 63");
     }
 
     @Test
     public void testGetCommandWithLargeAddresses() {
         Genome genome = new Genome();
-
-        //verify that extreme values are handled safely by modulo wrap-around
-        int commandAtZero = genome.getCommand(0);
-        int commandAtLargeValue = genome.getCommand(640000); // 640000 % 64 = 0
-
-        assertEquals(commandAtZero, commandAtLargeValue, "Extreme multiple numbers must cycle back safely");
+        assertEquals(genome.getCommand(0), genome.getCommand(640000), "Extreme multiple numbers must cycle back safely");
     }
 
     @Test
     public void testGenomeCloningIsIdentical() {
         Genome parent = new Genome();
-        //create an exact copy of the parent genome
         Genome clone = new Genome(parent);
-
-        //verify all cloned genes perfectly match the parent
         for (int i = 0; i < Genome.MIND_SIZE; i++) {
             assertEquals(parent.getCommand(i), clone.getCommand(i), "Cloned gene must be identical to parent");
         }
@@ -73,24 +51,13 @@ public class GenomeTest {
     @Test
     public void testMutateChangesInstructions() {
         Genome genome = new Genome();
-
-        //save original genome snapshot before mutation
         int[] originalGenes = new int[Genome.MIND_SIZE];
-        for (int i = 0; i < Genome.MIND_SIZE; i++) {
-            originalGenes[i] = genome.getCommand(i);
-        }
-
-        //trigger mutation (should modify 1 to 3 genes)
+        for (int i = 0; i < Genome.MIND_SIZE; i++) originalGenes[i] = genome.getCommand(i);
         genome.mutate();
-
         int mutationDifferenceCount = 0;
         for (int i = 0; i < Genome.MIND_SIZE; i++) {
-            if (genome.getCommand(i) != originalGenes[i]) {
-                mutationDifferenceCount++;
-            }
+            if (genome.getCommand(i) != originalGenes[i]) mutationDifferenceCount++;
         }
-
-        //verify mutation occurred within expected boundaries (1-3 genes altered)
         assertTrue(mutationDifferenceCount > 0, "Mutation must change at least one gene");
         assertTrue(mutationDifferenceCount <= 3, "Mutation should not alter more than 3 genes at once");
     }

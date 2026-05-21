@@ -1,6 +1,5 @@
-package cz.cvut.fel.pjv.kodolmyk;
+package cz.cvut.fel.pjv.kodolmyk.entity;
 
-// possible directions of movement and sight
 public enum Direction {
     NORTH_WEST(0, -1, -1),
     NORTH(1, 0, -1),
@@ -21,25 +20,14 @@ public enum Direction {
         this.dy = dy;
     }
 
-    public int getValue() {
-        return value;
-    }
+    public int getValue() { return value; }
+    public int getDx() { return dx; }
+    public int getDy() { return dy; }
 
-    public int getDx() {
-        return dx;
-    }
-
-    public int getDy() {
-        return dy;
-    }
-
-    //rotation direction
     public static Direction getTargetDirection(int currentRotation, int commandValue) {
         int absoluteValue = Math.floorMod(commandValue + currentRotation, 8);
         for (Direction dir : values()) {
-            if (dir.value == absoluteValue) {
-                return dir;
-            }
+            if (dir.value == absoluteValue) return dir;
         }
         return NORTH;
     }

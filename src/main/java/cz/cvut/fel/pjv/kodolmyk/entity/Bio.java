@@ -1,9 +1,8 @@
-package cz.cvut.fel.pjv.kodolmyk;
+package cz.cvut.fel.pjv.kodolmyk.entity;
 
+import cz.cvut.fel.pjv.kodolmyk.world.Coordinates;
 import javafx.scene.paint.Color;
 import java.util.Random;
-
-//represents entity (bot) in the simulation
 
 public class Bio {
     public static final int HEALTH_MAX = 90;
@@ -18,7 +17,6 @@ public class Bio {
     private boolean mutated = false;
     private final Random random = new Random();
 
-    //constructor for the first generation of bots
     public Bio(Coordinates startPosition) {
         this.position = startPosition;
         this.health = HEALTH_START;
@@ -28,7 +26,6 @@ public class Bio {
         this.direction = Direction.values()[random.nextInt(8)];
     }
 
-    //constructor for creating next generations (clones or mutants)
     public Bio(Coordinates startPosition, Bio parent, boolean isMutant) {
         this.position = startPosition;
         this.health = HEALTH_START;
@@ -44,12 +41,10 @@ public class Bio {
         }
     }
 
-    //returns blue for normal bots and light blue for mutated
     public Color getColor() {
         return mutated ? Color.web("#d1328f") : Color.web("#6b22ab");
     }
 
-    //getters and setters
     public Coordinates getPosition() { return position; }
     public void setPosition(Coordinates position) { this.position = position; }
 

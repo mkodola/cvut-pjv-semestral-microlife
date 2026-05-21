@@ -1,0 +1,105 @@
+package cz.cvut.fel.pjv.kodolmyk.ui;
+
+import cz.cvut.fel.pjv.kodolmyk.engine.SimulationEngine;
+import javafx.geometry.Insets;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+public class RightPanel {
+
+    private final Canvas canvas;
+    private final SimulationFileHandler fileHandler;
+
+    private final Label[] historyLabels = new Label[10];
+    private Label recordValueLabel;
+    private int allTimeMaxRecord = 0;
+
+    public RightPanel(Canvas canvas, Supplier<SimulationEngine> engineSupplier, Runnable onStateLoaded) {
+        this.canvas = canvas;
+        this.fileHandler = new SimulationFileHandler(engineSupplier, onStateLoaded);
+    }
+
+    public VBox build() {
+        VBox panel = new VBox(10);
+        panel.setPrefWidth(260);
+        panel.setPadding(new Insets(15));
+        panel.setStyle("-fx-background-color: #141414; -fx-border-color: #2A2A2A; -fx-border-width: 0 0 0 1;");
+        panel.getChildren().add(buildHistorySection());
+        panel.getChildren().add(buildRecordSection());
+        panel.getChildren().addAll(buildSaveButton(), buildLoadButton());
+        return panel;
+    }
+
+    private VBox buildHistorySection() {
+        Label title = new Label("LATEST ITERATIONS:");
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 13));
+        title.setTextFill(Color.web("#999999"));
+        VBox container = new VBox(5);
+        for (int i = 0; i < 10; i++) {
+            historyLabels[i] = new Label("-");
+            historyLabels[i].setFont(Font.font("Consolas", FontWeight.BOLD, 18));
+            historyLabels[i].setTextFill(Color.web("#b8c918"));
+            container.getChildren().add(historyLabels[i]);
+        }
+        VBox section = new VBox(5);
+        section.getChildren().addAll(title, container);
+        return section;
+    }
+
+    private VBox buildRecordSection() {
+        VBox box = new VBox(5);
+        box.setPadding(new Insets(20, 0, 0, 0));
+        Label title = new Label("ALL-TIME RECORD:");
+        title.setFont(Font.font("Arial", FontWeight.BOLD, 13));
+        title.setTextFill(Color.web("#999999"));
+        recordValueLabel = new Label("0");
+        recordValueLabel.setFont(Font.font("Consolas", FontWeight.BOLD, 20));
+        recordValueLabel.setTextFill(Color.web("#b8c918"));
+        box.getChildren().addAll(title, recordValueLabel);
+        return box;
+    }
+
+    private Button buildSaveButton() {
+        Button btn = new Button("Save State");
+        btn.setFocusTraversable(false);
+        btn.setStyle("-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333; -fx-font-weight: bold;");
+        btn.setOnAction(_ -> fileHandler.saveToFile(canvas.getScene().getWindow()));
+        return btn;
+    }
+
+    private Button buildLoadButton() {
+        Button btn = new Button("Load State");
+        btn.setFocusTraversable(false);
+        btn.setStyle("-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333; -fx-font-weight: bold;");
+        btn.setOnAction(_ -> fileHandler.loadFromFile(canvas.getScene().getWindow()));
+        return btn;
+    }
+
+    public void update(SimulationEngine engine) {
+        List<Integer> history = engine.getGenerationHistory();
+        for (int i = 0; i < 10; i++) {
+            if (i < history.size()) {
+                int value = history.get(i);
+                historyLabels[i].setText(String.valueOf(value));
+                if (value > allTimeMaxRecord) allTimeMaxRecord = value;
+            } else {
+                historyLabels[i].setText("-");
+            }
+        }
+        if (engine.getTotalSteps() > allTimeMaxRecord) allTimeMaxRecord = engine.getTotalSteps();
+        recordValueLabel.setText(String.valueOf(allTimeMaxRecord));
+    }
+
+    public void resetRecord() {
+        allTimeMaxRecord = 0;
+        recordValueLabel.setText("0");
+    }
+}

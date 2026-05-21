@@ -1,5 +1,10 @@
-package cz.cvut.fel.pjv.kodolmyk;
+package cz.cvut.fel.pjv.kodolmyk.ui;
 
+import cz.cvut.fel.pjv.kodolmyk.engine.SimulationEngine;
+import cz.cvut.fel.pjv.kodolmyk.entity.Bio;
+import cz.cvut.fel.pjv.kodolmyk.world.CellType;
+import cz.cvut.fel.pjv.kodolmyk.world.Coordinates;
+import cz.cvut.fel.pjv.kodolmyk.world.WorldMap;
 import javafx.geometry.VPos;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
@@ -50,8 +55,7 @@ public class SimulationRenderer {
                 gc.fillRect(x * cellSize + 1, y * cellSize + 1, cellSize - 2, cellSize - 2);
                 gc.setFill(Color.WHITE);
                 gc.fillText(String.valueOf(bio.getHealth()),
-                        x * cellSize + cellSize / 2.0,
-                        y * cellSize + cellSize / 2.0);
+                        x * cellSize + cellSize / 2.0, y * cellSize + cellSize / 2.0);
             }
         }
     }
