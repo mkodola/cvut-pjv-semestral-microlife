@@ -1,6 +1,7 @@
 package cz.cvut.fel.pjv.kodolmyk;
 
 import javafx.application.Application;
+import javafx.animation.AnimationTimer;
 import javafx.geometry.VPos;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
@@ -14,8 +15,6 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 public class Main extends Application {
@@ -26,31 +25,58 @@ public class Main extends Application {
     private static final int BOTTOM_PANEL_HEIGHT = 240;
 
     private final WorldMap worldMap = new WorldMap(GRID_WIDTH, GRID_HEIGHT);// full grid
-    private final List<Bio> bots = new ArrayList<>();
+    private SimulationEngine simulationEngine;
     private final Random random = new Random();
 
     @Override
     public void start(Stage primaryStage) {
-        // size dependent on grid
+        //size dependent on grid
         int canvasWidth = GRID_WIDTH * CELL_SIZE;
         int canvasHeight = GRID_HEIGHT * CELL_SIZE;
 
         //food and poison spawn
         for (int i = 0; i < 60; i++) worldMap.spawnFood();
         for (int i = 0; i < 60; i++) worldMap.spawnPoison();
-        //64 bots spawn
-        while (bots.size() < 64) {
-            int x = random.nextInt(GRID_WIDTH);
-            int y = random.nextInt(GRID_HEIGHT);
-            Coordinates pos = new Coordinates(x, y);
-            if (worldMap.checkCell(pos) == CellType.EMPTY) {
-                bots.add(new Bio(pos));
-            }
-        }
+
+        //64 bots spawn inside simulation engine
+        simulationEngine = new SimulationEngine(worldMap);
+
         Canvas canvas = new Canvas(canvasWidth, canvasHeight);
         GraphicsContext gc = canvas.getGraphicsContext2D();
-        render(gc);
 
+        // game loop for real-time simulation
+        initGameLoop(gc);
+
+        BorderPane root = buildLayout(canvas);
+
+        int windowWidth = canvasWidth + RIGHT_PANEL_WIDTH;
+        int windowHeight = canvasHeight + BOTTOM_PANEL_HEIGHT;
+
+        Scene scene = new Scene(root, windowWidth, windowHeight);
+        primaryStage.setTitle("Evolution Simulation");
+        primaryStage.setScene(scene);
+        primaryStage.setMaximized(true);
+        primaryStage.show();
+    }
+
+    // extracted game loop initialization
+    private void initGameLoop(GraphicsContext gc) {
+        AnimationTimer gameLoop = new AnimationTimer() {
+            private long lastUpdate = 0;
+
+            @Override
+            public void handle(long now) {
+                if (now - lastUpdate >= 50_000_000) {
+                    simulationEngine.nextTick();
+                    render(gc);
+                    lastUpdate = now;
+                }
+            }
+        };
+        gameLoop.start();
+    }
+
+    private BorderPane buildLayout(Canvas canvas) {
         VBox rightPanelPlaceholder = new VBox();
         rightPanelPlaceholder.setPrefWidth(RIGHT_PANEL_WIDTH);
         rightPanelPlaceholder.setStyle("-fx-background-color: #1A1A1A; -fx-border-color: #2A2A2A; -fx-border-width: 0 0 0 1;");
@@ -66,15 +92,7 @@ public class Main extends Application {
         root.setRight(rightPanelPlaceholder);
         root.setBottom(bottomPanelPlaceholder);
 
-        int windowWidth = canvasWidth + RIGHT_PANEL_WIDTH;
-        int windowHeight = canvasHeight + BOTTOM_PANEL_HEIGHT;
-
-        Scene scene = new Scene(root, windowWidth, windowHeight);
-        primaryStage.setTitle("Evolution Simulation");
-        primaryStage.setScene(scene);
-        primaryStage.setMaximized(true);
-        primaryStage.show();
-
+        return root;
     }
 
     //draws the background grid and walls
@@ -104,22 +122,24 @@ public class Main extends Application {
         }
 
         //bots adding to map
-        gc.setFont(Font.font("Arial", FontWeight.BOLD, 11)); // Slightly increased font size for 18px cells
+        gc.setFont(Font.font("Arial", FontWeight.BOLD, 11));
         gc.setTextAlign(TextAlignment.CENTER);
         gc.setTextBaseline(VPos.CENTER);
 
-        for (Bio bio : bots) {
-            Coordinates pos = bio.getPosition();
-            int x = pos.x();
-            int y = pos.y();
+        for (Bio bio : simulationEngine.getBots()) {
+            if (bio.getHealth() > 0) {
+                Coordinates pos = bio.getPosition();
+                int x = pos.x();
+                int y = pos.y();
 
-            gc.setFill(bio.getColor());
-            gc.fillRect(x * CELL_SIZE + 1, y * CELL_SIZE + 1, CELL_SIZE - 2, CELL_SIZE - 2);
+                gc.setFill(bio.getColor());
+                gc.fillRect(x * CELL_SIZE + 1, y * CELL_SIZE + 1, CELL_SIZE - 2, CELL_SIZE - 2);
 
-            gc.setFill(Color.WHITE);
-            double centerX = x * CELL_SIZE + (CELL_SIZE / 2.0);
-            double centerY = y * CELL_SIZE + (CELL_SIZE / 2.0);
-            gc.fillText(String.valueOf(bio.getHealth()), centerX, centerY);
+                gc.setFill(Color.WHITE);
+                double centerX = x * CELL_SIZE + (CELL_SIZE / 2.0);
+                double centerY = y * CELL_SIZE + (CELL_SIZE / 2.0);
+                gc.fillText(String.valueOf(bio.getHealth()), centerX, centerY);
+            }
         }
     }
 

@@ -44,7 +44,7 @@ public class Bio {
 
     //returns blue for normal bots and light blue for mutated
     public Color getColor() {
-        return mutated ? Color.LIGHTBLUE : Color.BLUE;
+        return mutated ? Color.web("#d1328f") : Color.web("#6b22ab");
     }
 
     //getters and setters
