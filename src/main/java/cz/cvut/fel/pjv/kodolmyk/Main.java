@@ -30,6 +30,7 @@ public class Main extends Application {
     private static final int CELL_SIZE = 18;
     private static final int RIGHT_PANEL_WIDTH = 260;
     private static final int BOTTOM_PANEL_HEIGHT = 160;
+    private String mouseMode = "NONE"; // MODES: "WALL", "ERASE", "NONE"
 
     private final WorldMap worldMap = new WorldMap(GRID_WIDTH, GRID_HEIGHT); // full grid
     private SimulationEngine simulationEngine;
@@ -62,7 +63,35 @@ public class Main extends Application {
 
         Canvas canvas = new Canvas(canvasWidth, canvasHeight);
         GraphicsContext gc = canvas.getGraphicsContext2D();
+        // Inside start() method after Canvas creation:
+        javafx.event.EventHandler<javafx.scene.input.MouseEvent> handleWallDrawing = event -> {
+            if ("NONE".equals(mouseMode)) return;
 
+            // Convert exact pixel coordinates to grid cell coordinates
+            int cellX = (int) (event.getX() / CELL_SIZE);
+            int cellY = (int) (event.getY() / CELL_SIZE);
+
+            // Protect outer boundary walls from being erased or modified
+            if (cellX <= 0 || cellX >= GRID_WIDTH - 1 || cellY <= 0 || cellY >= GRID_HEIGHT - 1) {
+                return;
+            }
+
+            Coordinates targetPos = new Coordinates(cellX, cellY);
+
+            // Apply modification based on selected tool state
+            if ("WALL".equals(mouseMode)) {
+                worldMap.setCell(targetPos, CellType.WALL);
+            } else if ("ERASE".equals(mouseMode)) {
+                // Only erase if it is a wall, don't erase bots or food by accident
+                if (worldMap.checkCell(targetPos) == CellType.WALL) {
+                    worldMap.setCell(targetPos, CellType.EMPTY);
+                }
+            }
+        };
+
+        // Bind events so it draws both on single click and while holding down & moving the mouse
+        canvas.setOnMousePressed(handleWallDrawing);
+        canvas.setOnMouseDragged(handleWallDrawing);
         // Game loop for real-time simulation
         initGameLoop(gc);
 
@@ -78,7 +107,7 @@ public class Main extends Application {
             if (event.getCode() == javafx.scene.input.KeyCode.UP) {
                 if (speedLevel < 6) speedLevel++;
             } else if (event.getCode() == javafx.scene.input.KeyCode.DOWN) {
-                if (speedLevel > 1) speedLevel--;
+                if (speedLevel > 0) speedLevel--;
             }
         });
 
@@ -103,6 +132,9 @@ public class Main extends Application {
                 return new javafx.concurrent.Task<>() {
                     @Override
                     protected Void call() {
+                        if (speedLevel == 0) {
+                            return null;
+                        }
                         // All heavy calculations execute in the background thread
                         if (speedLevel == 1) {
                             simulationEngine.nextTick();
@@ -228,6 +260,7 @@ public class Main extends Application {
         generationValueLabel.setTextFill(Color.web("#b8c918"));
         genBox.getChildren().addAll(generationLabel, generationValueLabel);
 
+        // Log Control Layout
         VBox logControlBox = new VBox(5);
         logControlBox.setAlignment(Pos.CENTER_LEFT);
 
@@ -237,7 +270,8 @@ public class Main extends Application {
         ComboBox<String> logLevelSelector = new ComboBox<>();
         logLevelSelector.getItems().addAll("INFO", "DEBUG", "OFF");
         logLevelSelector.setValue("INFO");
-        logLevelSelector.setStyle("-fx-background-color: white; -fx-text-fill: white; -fx-border-color: #333333;");
+        // FIXED: Changed background to dark gray so white text is readable
+        logLevelSelector.setStyle("-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333;");
 
         logLevelSelector.setOnAction(event -> {
             String selectedLevel = logLevelSelector.getValue();
@@ -251,9 +285,78 @@ public class Main extends Application {
                 context.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME).setLevel(ch.qos.logback.classic.Level.INFO);
             }
         });
-
         logControlBox.getChildren().addAll(logLabel, logLevelSelector);
-        bottomPanel.getChildren().addAll(statsBox, survivorsWrapper, genBox, logControlBox);
+
+        // Wall Controls Layout
+        VBox wallControlBox = new VBox(5);
+        wallControlBox.setAlignment(Pos.CENTER_LEFT);
+
+        Label wallLabel = new Label("MOUSE MODE:");
+        wallLabel.setTextFill(Color.GRAY);
+
+        HBox wallControls = new HBox(10);
+        wallControls.setAlignment(Pos.CENTER_LEFT);
+
+        javafx.scene.control.Button btnWall = new javafx.scene.control.Button("Draw Walls");
+        javafx.scene.control.Button btnErase = new javafx.scene.control.Button("Erase Walls");
+        javafx.scene.control.Button btnNone = new javafx.scene.control.Button("Cursor");
+
+        String btnStyle = "-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333;";
+        btnWall.setStyle(btnStyle);
+        btnErase.setStyle(btnStyle);
+        btnNone.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black;");
+
+        btnWall.setOnAction(e -> { mouseMode = "WALL"; btnWall.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black;"); btnErase.setStyle(btnStyle); btnNone.setStyle(btnStyle); });
+        btnErase.setOnAction(e -> { mouseMode = "ERASE"; btnErase.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black;"); btnWall.setStyle(btnStyle); btnNone.setStyle(btnStyle); });
+        btnNone.setOnAction(e -> { mouseMode = "NONE"; btnNone.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black;"); btnWall.setStyle(btnStyle); btnErase.setStyle(btnStyle); });
+
+        wallControls.getChildren().addAll(btnNone, btnWall, btnErase);
+        wallControlBox.getChildren().addAll(wallLabel, wallControls);
+
+        VBox spawnerControlBox = new VBox(5);
+        spawnerControlBox.setAlignment(Pos.CENTER_LEFT);
+
+        Label spawnerLabel = new Label("QUICK SPAWN:");
+        spawnerLabel.setTextFill(Color.GRAY);
+
+        GridPane spawnerGrid = new GridPane();
+        spawnerGrid.setHgap(8);
+        spawnerGrid.setVgap(8);
+
+        // Create functional intervention buttons
+        javafx.scene.control.Button btnAddFood = new javafx.scene.control.Button("+10 Food");
+        javafx.scene.control.Button btnAddPoison = new javafx.scene.control.Button("+10 Poison");
+        javafx.scene.control.Button btnClearResources = new javafx.scene.control.Button("Clear Map");
+
+        // Apply consistent dark styling matching the application theme
+        String spawnerBtnStyle = "-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333; -fx-font-weight: bold;";
+        btnAddFood.setStyle(spawnerBtnStyle);
+        btnAddPoison.setStyle(spawnerBtnStyle);
+        btnClearResources.setStyle("-fx-background-color: #aa0000; -fx-text-fill: white; -fx-font-weight: bold;");
+
+        // Bind interactive actions directly to WorldMap logic
+        btnAddFood.setOnAction(e -> {
+            for (int i = 0; i < 10; i++) worldMap.spawnFood();
+            log.info("Manually spawned 10 units of food.");
+        });
+        btnAddPoison.setOnAction(e -> {
+            for (int i = 0; i < 10; i++) worldMap.spawnPoison();
+            log.info("Manually spawned 10 units of poison.");
+        });
+        btnClearResources.setOnAction(e -> {
+            worldMap.clearResources();
+            log.warn("World map resources cleared by observer.");
+        });
+
+        // Arrange elements cleanly within the layout matrix
+        spawnerGrid.add(btnAddFood, 0, 0);
+        spawnerGrid.add(btnAddPoison, 1, 0);
+        spawnerGrid.add(btnClearResources, 0, 1, 2, 1); // spans across two columns
+
+        spawnerControlBox.getChildren().addAll(spawnerLabel, spawnerGrid);
+        // FIXED: Added wallControlBox container into the bottomPanel
+        // Add all interactive boxes into the bottom operational view panel
+        bottomPanel.getChildren().addAll(statsBox, survivorsWrapper, genBox, logControlBox, wallControlBox, spawnerControlBox);
 
         BorderPane root = new BorderPane(canvas);
         root.setStyle("-fx-background-color: #121212; -fx-padding: 20;");
@@ -270,6 +373,7 @@ public class Main extends Application {
 
         // Comprehensive description mapping for speed levels up to 6
         speedValueLabel.setText(switch (speedLevel) {
+            case 0 -> "PAUSED (Freeze)";
             case 1 -> "1x (Real-time)";
             case 2 -> "10x (Fast)";
             case 3 -> "100x (Very Fast)";
