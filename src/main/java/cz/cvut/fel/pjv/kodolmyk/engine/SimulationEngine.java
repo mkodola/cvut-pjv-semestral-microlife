@@ -26,6 +26,7 @@ public class SimulationEngine {
     private final Random random = new Random();
     private final List<Integer> generationHistory = new ArrayList<>();
     private List<Bio> lastSurvivors = new ArrayList<>();
+    private int allTimeRecord = 0;
 
     private static final int RESOURCE_SPAWN_COUNT = 60;
     private static final int MAX_GENERATION_HISTORY = 10;
@@ -105,6 +106,8 @@ public class SimulationEngine {
             currentGeneration++;
             log.debug("Advanced to Generation {}", currentGeneration);
         }
+        // Update record before resetting so the just-completed generation is considered
+        if (totalSteps > allTimeRecord) allTimeRecord = totalSteps;
         totalSteps = 0;
     }
 
@@ -114,7 +117,8 @@ public class SimulationEngine {
      * @return a SimulationSnapshot capturing all bots, grid cells, and counters
      */
     public SimulationSnapshot createSnapshot() {
-        return SimulationPersistence.createSnapshot(bots, worldMap, currentGeneration, totalSteps);
+        return SimulationPersistence.createSnapshot(bots, worldMap, currentGeneration, totalSteps,
+                new ArrayList<>(generationHistory), allTimeRecord);
     }
 
     /**
@@ -126,6 +130,10 @@ public class SimulationEngine {
         this.currentGeneration = snapshot.getCurrentGeneration();
         this.totalSteps = snapshot.getTotalSteps();
         this.generationHistory.clear();
+        if (snapshot.getGenerationHistory() != null) {
+            this.generationHistory.addAll(snapshot.getGenerationHistory());
+        }
+        this.allTimeRecord = snapshot.getAllTimeRecord();
 
         // Wipe the entire grid first, then restore only the cells stored in the snapshot
         worldMap.clearResources();
@@ -145,4 +153,12 @@ public class SimulationEngine {
     public int getTotalSteps() { return totalSteps; }
     public List<Integer> getGenerationHistory() { return generationHistory; }
     public List<Bio> getLastSurvivors() { return lastSurvivors; }
+
+    /**
+     * Returns the all-time best step count, including the current in-progress generation.
+     * Delegates record tracking to the engine so saved/loaded values survive across sessions.
+     *
+     * @return the maximum step count observed across all completed and ongoing generations
+     */
+    public int getAllTimeRecord() { return Math.max(allTimeRecord, totalSteps); }
 }

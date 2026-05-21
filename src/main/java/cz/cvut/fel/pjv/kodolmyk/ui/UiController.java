@@ -80,7 +80,6 @@ public class UiController {
         for (int i = 0; i < RESOURCE_SPAWN_COUNT; i++) worldMap.spawnPoison();
         // Replace the engine instance; the game loop reads it via getSimulationEngine() each tick
         simulationEngine = new SimulationEngine(worldMap);
-        rightPanel.resetRecord();
         log.info("Full reset complete. Generation 1 initialized.");
         updatePanels();
     }

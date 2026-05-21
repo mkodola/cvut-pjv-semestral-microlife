@@ -18,6 +18,8 @@ public class SimulationSnapshot {
     private int mapHeight;
     private List<BotData> bots;
     private List<CellData> modifiedCells;
+    private List<Integer> generationHistory;
+    private int allTimeRecord;
 
     /** Required by Jackson for JSON deserialization. */
     public SimulationSnapshot() {}
@@ -31,15 +33,20 @@ public class SimulationSnapshot {
      * @param mapHeight grid height in cells
      * @param bots flat representations of every bot in the simulation
      * @param modifiedCells all non-empty cells that deviate from the default empty grid
+     * @param generationHistory the last up-to-10 completed generation step counts
+     * @param allTimeRecord the best completed-generation step count across all generations
      */
     public SimulationSnapshot(final int currentGeneration, final int totalSteps, final int mapWidth, final int mapHeight,
-                               final List<BotData> bots, final List<CellData> modifiedCells) {
+                               final List<BotData> bots, final List<CellData> modifiedCells,
+                               final List<Integer> generationHistory, final int allTimeRecord) {
         this.currentGeneration = currentGeneration;
         this.totalSteps = totalSteps;
         this.mapWidth = mapWidth;
         this.mapHeight = mapHeight;
         this.bots = bots;
         this.modifiedCells = modifiedCells;
+        this.generationHistory = generationHistory;
+        this.allTimeRecord = allTimeRecord;
     }
 
     public int getCurrentGeneration() { return currentGeneration; }
@@ -47,6 +54,10 @@ public class SimulationSnapshot {
     public List<BotData> getBots() { return bots; }
     public void setBots(final List<BotData> bots) { this.bots = bots; }
     public List<CellData> getModifiedCells() { return modifiedCells; }
+    public List<Integer> getGenerationHistory() { return generationHistory; }
+    public void setGenerationHistory(final List<Integer> generationHistory) { this.generationHistory = generationHistory; }
+    public int getAllTimeRecord() { return allTimeRecord; }
+    public void setAllTimeRecord(final int allTimeRecord) { this.allTimeRecord = allTimeRecord; }
 
     /**
      * Flat, serializable representation of a single bot's complete runtime state.

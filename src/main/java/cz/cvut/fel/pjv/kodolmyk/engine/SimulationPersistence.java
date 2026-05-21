@@ -26,7 +26,7 @@ public class SimulationPersistence {
      * @param totalSteps the step count within the current generation
      * @return a fully populated snapshot ready for JSON serialization
      */
-    public static SimulationSnapshot createSnapshot(final List<Bio> bots, final WorldMap worldMap, final int generation, final int totalSteps) {
+    public static SimulationSnapshot createSnapshot(final List<Bio> bots, final WorldMap worldMap, final int generation, final int totalSteps, final List<Integer> generationHistory, final int allTimeRecord) {
         final List<SimulationSnapshot.BotData> botDataList = bots.stream()
                 .map(SimulationSnapshot.BotData::new)
                 .toList();
@@ -41,7 +41,7 @@ public class SimulationPersistence {
                 }
             }
         }
-        return new SimulationSnapshot(generation, totalSteps, worldMap.getWidth(), worldMap.getHeight(), botDataList, cellDataList);
+        return new SimulationSnapshot(generation, totalSteps, worldMap.getWidth(), worldMap.getHeight(), botDataList, cellDataList, generationHistory, allTimeRecord);
     }
 
     /**

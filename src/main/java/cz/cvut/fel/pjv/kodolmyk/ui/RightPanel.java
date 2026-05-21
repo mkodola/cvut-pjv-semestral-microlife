@@ -24,8 +24,6 @@ public class RightPanel {
 
     private final Label[] historyLabels = new Label[10];
     private Label recordValueLabel;
-    private int allTimeMaxRecord = 0;
-
     private static final String PANEL_STYLE =
             "-fx-background-color: #141414; -fx-border-color: #2A2A2A; -fx-border-width: 0 0 0 1;";
     private static final String FILE_BTN_STYLE =
@@ -111,32 +109,20 @@ public class RightPanel {
     }
 
     /**
-     * Refreshes the history labels and updates the all-time record if a new high is found.
+     * Refreshes the history labels and all-time record from the engine's authoritative state.
      *
-     * @param engine the current engine used to read generation history and total steps
+     * @param engine the current engine used to read generation history and the all-time record
      */
     public void update(final SimulationEngine engine) {
         final List<Integer> history = engine.getGenerationHistory();
         for (int i = 0; i < HISTORY_SIZE; i++) {
             if (i < history.size()) {
-                final int value = history.get(i);
-                historyLabels[i].setText(String.valueOf(value));
-                // Track the record across all generations seen since launch
-                if (value > allTimeMaxRecord) allTimeMaxRecord = value;
+                historyLabels[i].setText(String.valueOf(history.get(i)));
             } else {
                 historyLabels[i].setText("-");
             }
         }
-        if (engine.getTotalSteps() > allTimeMaxRecord) allTimeMaxRecord = engine.getTotalSteps();
-        recordValueLabel.setText(String.valueOf(allTimeMaxRecord));
+        recordValueLabel.setText(String.valueOf(engine.getAllTimeRecord()));
     }
 
-    /**
-     * Resets the all-time record to zero and clears the record label.
-     * Called when the simulation is fully restarted.
-     */
-    public void resetRecord() {
-        allTimeMaxRecord = 0;
-        recordValueLabel.setText("0");
-    }
 }
