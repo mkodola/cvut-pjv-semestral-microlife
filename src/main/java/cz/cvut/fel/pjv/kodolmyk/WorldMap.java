@@ -38,6 +38,18 @@ public class WorldMap {
             }
         }
     }
+
+    //clears all food and poison from the map
+    public void clearResources() {
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                if (grid[x][y] == CellType.FOOD || grid[x][y] == CellType.POISON) {
+                    grid[x][y] = CellType.EMPTY;
+                }
+            }
+        }
+    }
+
     //finding what type of cell is by coordinates
     public CellType checkCell(Coordinates coords) {
         if (coords.x() < 0 || coords.x() >= width || coords.y() < 0 || coords.y() >= height) {

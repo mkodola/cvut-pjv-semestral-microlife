@@ -41,6 +41,11 @@ public class SimulationEngine {
 
         if (aliveCount <= EvolutionManager.END_BIOS_LIVE) {
             List<Bio> nextGen = evolutionManager.breedNextGeneration(bots);
+
+            worldMap.clearResources();
+            for (int i = 0; i < 60; i++) worldMap.spawnFood();
+            for (int i = 0; i < 60; i++) worldMap.spawnPoison();
+
             if (nextGen.isEmpty()) {
                 initializeFirstGeneration();
                 currentGeneration = 1;
