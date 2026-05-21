@@ -1,10 +1,13 @@
 package cz.cvut.fel.pjv.kodolmyk;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
 public class SimulationEngine {
+    private static final Logger log = LoggerFactory.getLogger(SimulationEngine.class);
     private final WorldMap worldMap;
     private final ActionHandler actionHandler;
     private final EvolutionManager evolutionManager;
@@ -23,6 +26,7 @@ public class SimulationEngine {
         this.bots = new ArrayList<>();
         this.currentGeneration = 1;
         this.totalSteps = 0;
+        log.info("Simulation initialized. First generation spawning.");
         initializeFirstGeneration();
     }
 
@@ -65,6 +69,8 @@ public class SimulationEngine {
         List<Bio> survivors = bots.stream().filter(b -> b.getHealth() > 0).toList();
         this.lastSurvivors = new ArrayList<>(survivors);
 
+        log.info("Generation {} completed.", currentGeneration);
+
         generationHistory.add(0, totalSteps);
         if (generationHistory.size() > 10) {
             generationHistory.remove(10);
@@ -77,11 +83,13 @@ public class SimulationEngine {
         for (int i = 0; i < 60; i++) worldMap.spawnPoison();
 
         if (nextGen.isEmpty()) {
+            log.warn("Extinction detected. Resetting to Generation 1.");
             initializeFirstGeneration();
             currentGeneration = 1;
         } else {
             bots = nextGen;
             currentGeneration++;
+            log.debug("Advanced to Generation {}", currentGeneration);
         }
         totalSteps = 0;
     }

@@ -1,7 +1,11 @@
 package cz.cvut.fel.pjv.kodolmyk;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.LoggerContext;
+import javafx.scene.control.ComboBox;
 import javafx.application.Application;
-import javafx.animation.AnimationTimer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.geometry.VPos;
@@ -15,11 +19,12 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
-
 import java.util.List;
 import java.util.Random;
 
 public class Main extends Application {
+
+    private static final Logger log = LoggerFactory.getLogger(Main.class);
     private static final int GRID_WIDTH = 64;
     private static final int GRID_HEIGHT = 36;
     private static final int CELL_SIZE = 18;
@@ -223,10 +228,34 @@ public class Main extends Application {
         generationValueLabel.setTextFill(Color.web("#b8c918"));
         genBox.getChildren().addAll(generationLabel, generationValueLabel);
 
-        bottomPanel.getChildren().addAll(statsBox, survivorsWrapper, genBox);
+        VBox logControlBox = new VBox(5);
+        logControlBox.setAlignment(Pos.CENTER_LEFT);
+
+        Label logLabel = new Label("LOG LEVEL:");
+        logLabel.setTextFill(Color.GRAY);
+
+        ComboBox<String> logLevelSelector = new ComboBox<>();
+        logLevelSelector.getItems().addAll("INFO", "DEBUG", "OFF");
+        logLevelSelector.setValue("INFO");
+        logLevelSelector.setStyle("-fx-background-color: white; -fx-text-fill: white; -fx-border-color: #333333;");
+
+        logLevelSelector.setOnAction(event -> {
+            String selectedLevel = logLevelSelector.getValue();
+            ch.qos.logback.classic.LoggerContext context = (ch.qos.logback.classic.LoggerContext) org.slf4j.LoggerFactory.getILoggerFactory();
+
+            if ("OFF".equals(selectedLevel)) {
+                context.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME).setLevel(ch.qos.logback.classic.Level.OFF);
+            } else if ("DEBUG".equals(selectedLevel)) {
+                context.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME).setLevel(ch.qos.logback.classic.Level.DEBUG);
+            } else {
+                context.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME).setLevel(ch.qos.logback.classic.Level.INFO);
+            }
+        });
+
+        logControlBox.getChildren().addAll(logLabel, logLevelSelector);
+        bottomPanel.getChildren().addAll(statsBox, survivorsWrapper, genBox, logControlBox);
 
         BorderPane root = new BorderPane(canvas);
-        // Dark background
         root.setStyle("-fx-background-color: #121212; -fx-padding: 20;");
         root.setCenter(canvas);
         root.setRight(rightPanel);

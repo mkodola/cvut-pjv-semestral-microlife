@@ -1,9 +1,11 @@
 package cz.cvut.fel.pjv.kodolmyk;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 //handles individual bot behavior by parsing and executing genome instructions
 public class ActionHandler {
     public static final int HEALTH_PLUS = 10;
     private final WorldMap worldMap;
+    private static final Logger log = LoggerFactory.getLogger(ActionHandler.class);
 
     public ActionHandler(WorldMap worldMap) {
         this.worldMap = worldMap;
@@ -46,6 +48,7 @@ public class ActionHandler {
             bot.setHealth(bot.getHealth() + HEALTH_PLUS);
             worldMap.spawnFood();
         } else if (targetCell == CellType.POISON) {
+            log.debug("Bot at {} died due to consuming poison.", bot.getPosition());
             bot.setHealth(0);
             worldMap.setCell(bot.getPosition(), CellType.POISON);
             return;
