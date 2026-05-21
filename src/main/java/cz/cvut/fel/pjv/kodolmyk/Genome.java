@@ -36,4 +36,10 @@ public class Genome {
             instructions[randomAddress] = newGeneValue;
         }
     }
+
+    //sets the instruction value at a specific address
+    public void setCommand(int address, int value) {
+        int safeAddress = Math.floorMod(address, MIND_SIZE);
+        this.instructions[safeAddress] = value;
+    }
 }

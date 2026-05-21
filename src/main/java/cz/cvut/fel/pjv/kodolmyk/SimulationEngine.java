@@ -94,6 +94,74 @@ public class SimulationEngine {
         totalSteps = 0;
     }
 
+    public SimulationSnapshot createSnapshot() {
+        List<SimulationSnapshot.BotData> botDataList = this.bots.stream()
+                .map(SimulationSnapshot.BotData::new)
+                .toList();
+
+        List<SimulationSnapshot.CellData> cellDataList = new java.util.ArrayList<>();
+        for (int x = 0; x < worldMap.getWidth(); x++) {
+            for (int y = 0; y < worldMap.getHeight(); y++) {
+                CellType type = worldMap.checkCell(new Coordinates(x, y));
+                // Store everything except standard background empty cells to compress output sizing
+                if (type != CellType.EMPTY) {
+                    cellDataList.add(new SimulationSnapshot.CellData(x, y, type));
+                }
+            }
+        }
+        return new SimulationSnapshot(currentGeneration, totalSteps, worldMap.getWidth(), worldMap.getHeight(), botDataList, cellDataList);
+    }
+
+    public void loadSnapshot(SimulationSnapshot snapshot) {
+        this.currentGeneration = snapshot.getCurrentGeneration();
+        this.totalSteps = snapshot.getTotalSteps();
+        this.generationHistory.clear();
+
+        this.worldMap.clearResources();
+        for (int x = 0; x < worldMap.getWidth(); x++) {
+            for (int y = 0; y < worldMap.getHeight(); y++) {
+                worldMap.setCell(new Coordinates(x, y), CellType.EMPTY);
+            }
+        }
+        for (SimulationSnapshot.CellData cell : snapshot.getModifiedCells()) {
+            worldMap.setCell(new Coordinates(cell.getX(), cell.getY()), cell.getType());
+        }
+
+        this.bots.clear();
+        for (SimulationSnapshot.BotData src : snapshot.getBots()) {
+            Bio bot = new Bio(new Coordinates(src.getX(), src.getY()));
+            bot.setHealth(src.getHealth());
+            bot.setDirection(src.getDirection());
+            bot.setInstructionPointer(src.getInstructionPointer());
+            bot.setMutated(src.isMutated());
+
+            int[] savedInstructions = src.getInstructions();
+            if (savedInstructions != null) {
+                for (int i = 0; i < Genome.MIND_SIZE; i++) {
+                    bot.getGenome().setCommand(i, savedInstructions[i]);
+                }
+            }
+
+            final int savedSurvivalCount = src.getSurvivalCount();
+            Bio finalizedBot = new Bio(bot.getPosition(), bot, false) {
+                @Override
+                public int getSurvivalCount() {
+                    return savedSurvivalCount;
+                }
+            };
+
+            for (int i = 0; i < Genome.MIND_SIZE; i++) {
+                finalizedBot.getGenome().setCommand(i, bot.getGenome().getCommand(i));
+            }
+            finalizedBot.setHealth(bot.getHealth());
+            finalizedBot.setDirection(bot.getDirection());
+            finalizedBot.setInstructionPointer(bot.getInstructionPointer());
+            finalizedBot.setMutated(bot.isMutated());
+
+            this.bots.add(finalizedBot);
+        }
+    }
+
     public List<Bio> getBots() { return bots; }
     public int getCurrentGeneration() { return currentGeneration; }
     public int getTotalSteps() { return totalSteps; }

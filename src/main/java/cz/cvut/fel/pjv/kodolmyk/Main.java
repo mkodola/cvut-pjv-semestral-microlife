@@ -18,6 +18,9 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 import java.util.List;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import javafx.stage.FileChooser;
+import java.io.File;
 
 public class Main extends Application {
 
@@ -33,7 +36,7 @@ public class Main extends Application {
     private SimulationEngine simulationEngine;
     private int speedLevel = 1; // 1 — Realtime, 6 — Maximum skip
 
-    // Dynamic UI components for panel synchronization
+    //dynamic UI components for panel synchronization
     private final Label[] historyLabels = new Label[10];
     private final VBox[] survivorBoxes = new VBox[8];
     private final Label[] survivorHealthLabels = new Label[8];
@@ -43,6 +46,7 @@ public class Main extends Application {
     private Label speedValueLabel;
     private Label recordValueLabel;
     private int allTimeMaxRecord = 0;
+
 
     @Override
     public void start(Stage primaryStage) {
@@ -95,7 +99,7 @@ public class Main extends Application {
         // Global EventFilter blocks target interception to preserve core speed mechanics
         scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == javafx.scene.input.KeyCode.UP) {
-                if (speedLevel < 6) speedLevel++;
+                if (speedLevel < 5) speedLevel++;
                 updatePanels();
                 event.consume();
             } else if (event.getCode() == javafx.scene.input.KeyCode.DOWN) {
@@ -107,12 +111,12 @@ public class Main extends Application {
 
         primaryStage.setTitle("Evolution Simulation");
         primaryStage.setScene(scene);
-        try {
-            primaryStage.getIcons().add(new javafx.scene.image.Image(
-                    getClass().getResourceAsStream("/icon.png")
-            ));
+        try (java.io.InputStream iconStream = getClass().getResourceAsStream("/icon.png")) {
+            if (iconStream != null) {
+                primaryStage.getIcons().add(new javafx.scene.image.Image(iconStream));
+            }
         } catch (Exception e) {
-            System.out.println("Could not load application icon: " + e.getMessage());
+            log.warn("Could not load application icon stream data: {}", e.getMessage());
         }
         primaryStage.setMaximized(true);
         primaryStage.show();
@@ -136,7 +140,6 @@ public class Main extends Application {
                                 case 3 -> 100;
                                 case 4 -> 1000;
                                 case 5 -> 10000;
-                                case 6 -> 100000;
                                 default -> 1;
                             };
                             for (int i = 0; i < steps; i++) {
@@ -148,8 +151,7 @@ public class Main extends Application {
                 };
             }
         };
-
-        simulationService.setOnSucceeded(event -> {
+        simulationService.setOnSucceeded(_ -> {
             render(gc);
             updatePanels();
         });
@@ -193,6 +195,69 @@ public class Main extends Application {
         recordBox.getChildren().addAll(recordTitle, recordValueLabel);
         rightPanel.getChildren().add(recordBox);
 
+        VBox fileControlBox = new VBox(5);
+        fileControlBox.setAlignment(Pos.CENTER_LEFT);
+
+        Label fileLabel = new Label("DATA STORAGE:");
+        fileLabel.setTextFill(Color.GRAY);
+
+        HBox fileButtons = new HBox(10);
+        fileButtons.setAlignment(Pos.CENTER_LEFT);
+
+        javafx.scene.control.Button btnSave = new javafx.scene.control.Button("Save State");
+        javafx.scene.control.Button btnLoad = new javafx.scene.control.Button("Load State");
+
+        btnSave.setFocusTraversable(false);
+        btnLoad.setFocusTraversable(false);
+
+        String fileBtnStyle = "-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333; -fx-font-weight: bold;";
+        btnSave.setStyle(fileBtnStyle);
+        btnLoad.setStyle(fileBtnStyle);
+
+        // Jackson Mapper Engine Instance
+        ObjectMapper mapper = new ObjectMapper();
+
+        btnSave.setOnAction(_ -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("Save Simulation State");
+            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON Files (*.json)", "*.json"));
+            fileChooser.setInitialDirectory(new File(System.getProperty("user.dir")));
+            File file = fileChooser.showSaveDialog(canvas.getScene().getWindow()); // requires reference to primaryStage, pass via arguments or use canvas.getScene().getWindow()
+
+            if (file != null) {
+                try {
+                    SimulationSnapshot snapshot = simulationEngine.createSnapshot();
+                    mapper.writerWithDefaultPrettyPrinter().writeValue(file, snapshot);
+                    log.info("Simulation successfully saved to text stream at: {}", file.getName());
+                } catch (Exception ex) {
+                    log.error("Failed to compile JSON structured state data.", ex);
+                }
+            }
+        });
+
+        btnLoad.setOnAction(_ -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("Load Simulation State");
+            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("JSON Files (*.json)", "*.json"));
+            fileChooser.setInitialDirectory(new File(System.getProperty("user.dir")));
+            File file = fileChooser.showOpenDialog(canvas.getScene().getWindow());
+
+            if (file != null) {
+                try {
+                    SimulationSnapshot snapshot = mapper.readValue(file, SimulationSnapshot.class);
+                    simulationEngine.loadSnapshot(snapshot);
+                    log.info("Simulation state restored from file: {}", file.getName());
+                    updatePanels();
+                } catch (Exception ex) {
+                    log.error("Failed to parse file records into valid snapshot instances.", ex);
+                }
+            }
+        });
+
+        fileButtons.getChildren().addAll(btnSave, btnLoad);
+        fileControlBox.getChildren().addAll(fileLabel, fileButtons);
+
+        rightPanel.getChildren().addAll(btnSave, btnLoad);
         // Bottom panel
         HBox bottomPanel = new HBox(30);
         bottomPanel.setPrefHeight(BOTTOM_PANEL_HEIGHT);
@@ -263,7 +328,7 @@ public class Main extends Application {
         logLevelSelector.setValue("INFO");
         logLevelSelector.setStyle("-fx-background-color: #b8c918; -fx-text-color: white; -fx-border-color: #333333;");
 
-        logLevelSelector.setOnAction(event -> {
+        logLevelSelector.setOnAction(_ -> {
             String selectedLevel = logLevelSelector.getValue();
             ch.qos.logback.classic.LoggerContext context = (ch.qos.logback.classic.LoggerContext) org.slf4j.LoggerFactory.getILoggerFactory();
 
@@ -300,9 +365,9 @@ public class Main extends Application {
         btnErase.setStyle(btnStyle);
         btnNone.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black;");
 
-        btnWall.setOnAction(e -> { mouseMode = "WALL"; btnWall.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black;"); btnErase.setStyle(btnStyle); btnNone.setStyle(btnStyle); });
-        btnErase.setOnAction(e -> { mouseMode = "ERASE"; btnErase.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black;"); btnWall.setStyle(btnStyle); btnNone.setStyle(btnStyle); });
-        btnNone.setOnAction(e -> { mouseMode = "NONE"; btnNone.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black;"); btnWall.setStyle(btnStyle); btnErase.setStyle(btnStyle); });
+        btnWall.setOnAction(_ -> { mouseMode = "WALL"; btnWall.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black;"); btnErase.setStyle(btnStyle); btnNone.setStyle(btnStyle); });
+        btnErase.setOnAction(_ -> { mouseMode = "ERASE"; btnErase.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black;"); btnWall.setStyle(btnStyle); btnNone.setStyle(btnStyle); });
+        btnNone.setOnAction(_ -> { mouseMode = "NONE"; btnNone.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black;"); btnWall.setStyle(btnStyle); btnErase.setStyle(btnStyle); });
 
         wallControls.getChildren().addAll(btnNone, btnWall, btnErase);
         wallControlBox.getChildren().addAll(wallLabel, wallControls);
@@ -331,15 +396,15 @@ public class Main extends Application {
         btnAddPoison.setStyle(spawnerBtnStyle);
         btnClearResources.setStyle("-fx-background-color: #aa0000; -fx-text-fill: white; -fx-font-weight: bold;");
 
-        btnAddFood.setOnAction(e -> {
+        btnAddFood.setOnAction(_ -> {
             for (int i = 0; i < 10; i++) worldMap.spawnFood();
             log.info("Manually spawned 10 units of food.");
         });
-        btnAddPoison.setOnAction(e -> {
+        btnAddPoison.setOnAction(_ -> {
             for (int i = 0; i < 10; i++) worldMap.spawnPoison();
             log.info("Manually spawned 10 units of poison.");
         });
-        btnClearResources.setOnAction(e -> {
+        btnClearResources.setOnAction(_ -> {
             worldMap.clearResources();
             log.warn("World map resources cleared by observer.");
         });
@@ -360,7 +425,8 @@ public class Main extends Application {
         btnRestart.setFocusTraversable(false);
         btnRestart.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black; -fx-font-weight: bold; -fx-pref-height: 60; -fx-pref-width: 90;");
 
-        btnRestart.setOnAction(e -> {
+        btnRestart.setOnAction(_ -> {
+            speedLevel = 1;
             log.warn("Executing FULL RESET of the simulation environment.");
             worldMap.clearResources();
             for (int i = 0; i < 60; i++) worldMap.spawnFood();
@@ -368,7 +434,6 @@ public class Main extends Application {
 
             simulationEngine = new SimulationEngine(worldMap);
             allTimeMaxRecord = 0;
-            speedLevel = 1;
 
             log.info("Full reset complete. Generation 1 initialized.");
             updatePanels();
@@ -399,7 +464,6 @@ public class Main extends Application {
             case 3 -> "100x (Very Fast)";
             case 4 -> "1000x (Ultra Speed)";
             case 5 -> "10000x (Hyper Speed)";
-            case 6 -> "100000x (Max Skip)";
             default -> "1x";
         });
 
