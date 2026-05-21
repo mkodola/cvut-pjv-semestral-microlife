@@ -39,6 +39,8 @@ public class Main extends Application {
     private Label generationValueLabel;
     private Label stepsValueLabel;
     private Label speedValueLabel;
+    private Label recordValueLabel;
+    private int allTimeMaxRecord = 0;
 
     @Override
     public void start(Stage primaryStage) {
@@ -77,6 +79,13 @@ public class Main extends Application {
 
         primaryStage.setTitle("Evolution Simulation");
         primaryStage.setScene(scene);
+        try {
+            primaryStage.getIcons().add(new javafx.scene.image.Image(
+                    getClass().getResourceAsStream("/icon.png")
+            ));
+        } catch (Exception e) {
+            System.out.println("Could not load application icon: " + e.getMessage());
+        }
         primaryStage.setMaximized(true);
         primaryStage.show();
     }
@@ -124,7 +133,7 @@ public class Main extends Application {
         rightPanel.setPadding(new Insets(15));
         rightPanel.setStyle("-fx-background-color: #141414; -fx-border-color: #2A2A2A; -fx-border-width: 0 0 0 1;");
 
-        Label historyTitle = new Label("LATEST ITERATIONS\nRESULTS:");
+        Label historyTitle = new Label("LATEST ITERATIONS:");
         historyTitle.setFont(Font.font("Arial", FontWeight.BOLD, 13));
         historyTitle.setTextFill(Color.web("#999999"));
         rightPanel.getChildren().add(historyTitle);
@@ -132,11 +141,25 @@ public class Main extends Application {
         VBox historyContainer = new VBox(5);
         for (int i = 0; i < 10; i++) {
             historyLabels[i] = new Label("-");
-            historyLabels[i].setFont(Font.font("Consolas", FontWeight.BOLD, 15));
-            historyLabels[i].setTextFill(Color.web("#00ff00"));
+            historyLabels[i].setFont(Font.font("Consolas", FontWeight.BOLD, 18));
+            historyLabels[i].setTextFill(Color.web("#b8c918"));
             historyContainer.getChildren().add(historyLabels[i]);
         }
         rightPanel.getChildren().add(historyContainer);
+
+        VBox recordBox = new VBox(5);
+        recordBox.setPadding(new Insets(20, 0, 0, 0));
+
+        Label recordTitle = new Label("ALL-TIME RECORD:");
+        recordTitle.setFont(Font.font("Arial", FontWeight.BOLD, 13));
+        recordTitle.setTextFill(Color.web("#999999"));
+
+        recordValueLabel = new Label("0");
+        recordValueLabel.setFont(Font.font("Consolas", FontWeight.BOLD, 20));
+        recordValueLabel.setTextFill(Color.web("#b8c918"));
+
+        recordBox.getChildren().addAll(recordTitle, recordValueLabel);
+        rightPanel.getChildren().add(recordBox);
 
         // Bottom panel
         HBox bottomPanel = new HBox(40);
@@ -153,11 +176,11 @@ public class Main extends Application {
         stepsValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 20));
         stepsValueLabel.setTextFill(Color.WHITE);
 
-        Label speedLabel = new Label("SPEED (UP/DOWN):");
+        Label speedLabel = new Label("SPEED (arrows UP/DOWN):");
         speedLabel.setTextFill(Color.GRAY);
         speedValueLabel = new Label("1x");
         speedValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
-        speedValueLabel.setTextFill(Color.GOLD);
+        speedValueLabel.setTextFill(Color.web("b8c918"));
         statsBox.getChildren().addAll(stepsLabel, stepsValueLabel, speedLabel, speedValueLabel);
 
         VBox survivorsWrapper = new VBox(8);
@@ -192,7 +215,7 @@ public class Main extends Application {
         generationLabel.setTextFill(Color.GRAY);
         generationValueLabel = new Label("1");
         generationValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 36));
-        generationValueLabel.setTextFill(Color.web("#00ffaa"));
+        generationValueLabel.setTextFill(Color.web("#b8c918"));
         genBox.getChildren().addAll(generationLabel, generationValueLabel);
 
         bottomPanel.getChildren().addAll(statsBox, survivorsWrapper, genBox);
@@ -225,11 +248,20 @@ public class Main extends Application {
         List<Integer> history = simulationEngine.getGenerationHistory();
         for (int i = 0; i < 10; i++) {
             if (i < history.size()) {
-                historyLabels[i].setText(String.format("Round %02d: %d steps", history.size() - i, history.get(i)));
+                int value = history.get(i);
+                historyLabels[i].setText(String.format("%d", history.get(i)));
+                if (value > allTimeMaxRecord) {
+                    allTimeMaxRecord = value;
+                }
             } else {
                 historyLabels[i].setText("-");
             }
         }
+
+        if (simulationEngine.getTotalSteps() > allTimeMaxRecord) {
+            allTimeMaxRecord = simulationEngine.getTotalSteps();
+        }
+        recordValueLabel.setText(String.valueOf(allTimeMaxRecord));
 
         List<Bio> survivors = simulationEngine.getLastSurvivors();
         for (int i = 0; i < 8; i++) {
