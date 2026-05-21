@@ -17,7 +17,10 @@ import org.slf4j.LoggerFactory;
 public class SpawnerControl {
 
     private static final Logger log = LoggerFactory.getLogger(SpawnerControl.class);
-    private static final String BTN_STYLE = "-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333; -fx-font-weight: bold;";
+    private static final String BTN_STYLE =
+            "-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333; -fx-font-weight: bold;";
+    private static final String CLEAR_BTN_STYLE =
+            "-fx-background-color: #aa0000; -fx-text-fill: white; -fx-font-weight: bold;";
 
     private final WorldMap worldMap;
 
@@ -48,7 +51,7 @@ public class SpawnerControl {
         btnClearResources.setFocusTraversable(false);
         btnAddFood.setStyle(BTN_STYLE);
         btnAddPoison.setStyle(BTN_STYLE);
-        btnClearResources.setStyle("-fx-background-color: #aa0000; -fx-text-fill: white; -fx-font-weight: bold;");
+        btnClearResources.setStyle(CLEAR_BTN_STYLE);
         btnAddFood.setOnAction(_ -> { for (int i = 0; i < 10; i++) worldMap.spawnFood(); log.info("Manually spawned 10 units of food."); });
         btnAddPoison.setOnAction(_ -> { for (int i = 0; i < 10; i++) worldMap.spawnPoison(); log.info("Manually spawned 10 units of poison."); });
         btnClearResources.setOnAction(_ -> { worldMap.clearResources(); log.warn("World map resources cleared by observer."); });

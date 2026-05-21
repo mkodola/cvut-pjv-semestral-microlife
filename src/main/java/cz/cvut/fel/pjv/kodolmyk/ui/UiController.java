@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 public class UiController {
 
     private static final Logger log = LoggerFactory.getLogger(UiController.class);
+    private static final String ROOT_STYLE = "-fx-background-color: #121212; -fx-padding: 20;";
 
     private final WorldMap worldMap;
     private SimulationEngine simulationEngine;
@@ -54,7 +55,7 @@ public class UiController {
         bottomPanel = new BottomPanel(worldMap, mode -> mouseMode = mode, this::restart);
 
         final BorderPane root = new BorderPane(canvas);
-        root.setStyle("-fx-background-color: #121212; -fx-padding: 20;");
+        root.setStyle(ROOT_STYLE);
         root.setCenter(canvas);
         root.setRight(rightPanel.build());
         root.setBottom(bottomPanel.build());

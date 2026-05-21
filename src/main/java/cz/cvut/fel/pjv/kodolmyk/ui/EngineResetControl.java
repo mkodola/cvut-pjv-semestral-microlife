@@ -11,6 +11,9 @@ import javafx.scene.paint.Color;
  */
 public class EngineResetControl {
 
+    private static final String RESTART_BTN_STYLE =
+            "-fx-background-color: #b8c918; -fx-text-fill: black; -fx-font-weight: bold; -fx-pref-height: 60; -fx-pref-width: 90;";
+
     private final Runnable onRestart;
 
     /**
@@ -34,7 +37,7 @@ public class EngineResetControl {
         label.setTextFill(Color.GRAY);
         final Button btnRestart = new Button("Restart");
         btnRestart.setFocusTraversable(false);
-        btnRestart.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black; -fx-font-weight: bold; -fx-pref-height: 60; -fx-pref-width: 90;");
+        btnRestart.setStyle(RESTART_BTN_STYLE);
         btnRestart.setOnAction(_ -> onRestart.run());
         box.getChildren().addAll(label, btnRestart);
         return box;

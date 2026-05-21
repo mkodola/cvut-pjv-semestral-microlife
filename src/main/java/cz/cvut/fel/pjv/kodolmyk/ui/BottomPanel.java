@@ -20,6 +20,9 @@ public class BottomPanel {
     private final SpawnerControl spawnerControl;
     private final EngineResetControl resetControl;
 
+    private static final String PANEL_STYLE =
+            "-fx-background-color: #141414; -fx-border-color: #2A2A2A; -fx-border-width: 1 0 0 0;";
+
     /**
      * Creates the bottom panel and wires callbacks into the interactive control components.
      *
@@ -43,7 +46,7 @@ public class BottomPanel {
         panel.setPrefHeight(160);
         panel.setPadding(new Insets(15));
         panel.setAlignment(Pos.CENTER_LEFT);
-        panel.setStyle("-fx-background-color: #141414; -fx-border-color: #2A2A2A; -fx-border-width: 1 0 0 0;");
+        panel.setStyle(PANEL_STYLE);
         panel.getChildren().addAll(
                 statsDisplay.build(),
                 survivorsDisplay.build(),

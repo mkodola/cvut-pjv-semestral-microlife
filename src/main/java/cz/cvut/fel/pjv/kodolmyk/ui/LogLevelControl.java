@@ -12,6 +12,9 @@ import javafx.scene.paint.Color;
  */
 public class LogLevelControl {
 
+    private static final String SELECTOR_STYLE =
+            "-fx-background-color: #b8c918; -fx-text-color: white; -fx-border-color: #333333;";
+
     /**
      * Constructs and returns the log level VBox, wiring the ComboBox selection to Logback.
      *
@@ -26,7 +29,7 @@ public class LogLevelControl {
         selector.setFocusTraversable(false);
         selector.getItems().addAll("INFO", "DEBUG", "OFF");
         selector.setValue("INFO");
-        selector.setStyle("-fx-background-color: #b8c918; -fx-text-color: white; -fx-border-color: #333333;");
+        selector.setStyle(SELECTOR_STYLE);
         selector.setOnAction(_ -> applyLevel(selector.getValue()));
         box.getChildren().addAll(label, selector);
         return box;

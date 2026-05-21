@@ -26,6 +26,11 @@ public class RightPanel {
     private Label recordValueLabel;
     private int allTimeMaxRecord = 0;
 
+    private static final String PANEL_STYLE =
+            "-fx-background-color: #141414; -fx-border-color: #2A2A2A; -fx-border-width: 0 0 0 1;";
+    private static final String FILE_BTN_STYLE =
+            "-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333; -fx-font-weight: bold;";
+
     /**
      * Creates the right panel and its file handler.
      *
@@ -47,7 +52,7 @@ public class RightPanel {
         final VBox panel = new VBox(10);
         panel.setPrefWidth(260);
         panel.setPadding(new Insets(15));
-        panel.setStyle("-fx-background-color: #141414; -fx-border-color: #2A2A2A; -fx-border-width: 0 0 0 1;");
+        panel.setStyle(PANEL_STYLE);
         panel.getChildren().add(buildHistorySection());
         panel.getChildren().add(buildRecordSection());
         panel.getChildren().addAll(buildSaveButton(), buildLoadButton());
@@ -86,7 +91,7 @@ public class RightPanel {
     private Button buildSaveButton() {
         final Button btn = new Button("Save State");
         btn.setFocusTraversable(false);
-        btn.setStyle("-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333; -fx-font-weight: bold;");
+        btn.setStyle(FILE_BTN_STYLE);
         btn.setOnAction(_ -> fileHandler.saveToFile(canvas.getScene().getWindow()));
         return btn;
     }
@@ -94,7 +99,7 @@ public class RightPanel {
     private Button buildLoadButton() {
         final Button btn = new Button("Load State");
         btn.setFocusTraversable(false);
-        btn.setStyle("-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333; -fx-font-weight: bold;");
+        btn.setStyle(FILE_BTN_STYLE);
         btn.setOnAction(_ -> fileHandler.loadFromFile(canvas.getScene().getWindow()));
         return btn;
     }
