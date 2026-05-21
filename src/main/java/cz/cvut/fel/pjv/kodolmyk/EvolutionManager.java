@@ -30,14 +30,27 @@ public class EvolutionManager {
         }
 
         for (Bio parent : survivors) {
-            //refresh parent via constructor
-            Bio refreshedParent = new Bio(parent.getPosition(), parent, false);
+            Bio upgradedParent = new Bio(parent.getPosition()) {
+                @Override
+                public int getSurvivalCount() {
+                    return parent.getSurvivalCount() + 1;
+                }
+                @Override
+                public Genome getGenome() {
+                    return parent.getGenome();
+                }
+                @Override
+                public boolean isMutated() {
+                    return parent.isMutated();
+                }
+            };
+            Bio refreshedParent = new Bio(parent.getPosition(), upgradedParent, false);
             refreshedParent.setMutated(parent.isMutated());
             nextGenerationBots.add(refreshedParent);
 
             //clone identical children
             for (int i = 0; i < CHILDREN_PER_SURVIVOR; i++) {
-                nextGenerationBots.add(new Bio(parent.getPosition(), parent, false));
+                nextGenerationBots.add(new Bio(parent.getPosition(), upgradedParent, false));
             }
 
             //spawn mutants

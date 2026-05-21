@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-//coordinates ticks and lifecycle phases
 public class SimulationEngine {
     private final WorldMap worldMap;
     private final ActionHandler actionHandler;
@@ -13,6 +12,9 @@ public class SimulationEngine {
     private int currentGeneration;
     private int totalSteps;
     private final Random random = new Random();
+
+    private final List<Integer> generationHistory = new ArrayList<>();
+    private List<Bio> lastSurvivors = new ArrayList<>();
 
     public SimulationEngine(WorldMap worldMap) {
         this.worldMap = worldMap;
@@ -37,35 +39,56 @@ public class SimulationEngine {
     }
 
     public void nextTick() {
+        //check at the start of the tick
         long aliveCount = bots.stream().filter(b -> b.getHealth() > 0).count();
-
         if (aliveCount <= EvolutionManager.END_BIOS_LIVE) {
-            List<Bio> nextGen = evolutionManager.breedNextGeneration(bots);
-
-            worldMap.clearResources();
-            for (int i = 0; i < 60; i++) worldMap.spawnFood();
-            for (int i = 0; i < 60; i++) worldMap.spawnPoison();
-
-            if (nextGen.isEmpty()) {
-                initializeFirstGeneration();
-                currentGeneration = 1;
-            } else {
-                bots = nextGen;
-                currentGeneration++;
-            }
+            triggerEvolution();
             return;
         }
 
-        totalSteps++;
-
+        //execute behavior and check immediately after each individual bot acts
         for (Bio bot : bots) {
             if (bot.getHealth() > 0) {
                 actionHandler.executeBotBehavior(bot);
+
+                long currentAlive = bots.stream().filter(b -> b.getHealth() > 0).count();
+                if (currentAlive <= EvolutionManager.END_BIOS_LIVE) {
+                    triggerEvolution();
+                    return; //break execution immediately to preserve exactly 8 survivors
+                }
             }
         }
+        totalSteps++;
+    }
+
+    private void triggerEvolution() {
+        List<Bio> survivors = bots.stream().filter(b -> b.getHealth() > 0).toList();
+        this.lastSurvivors = new ArrayList<>(survivors);
+
+        generationHistory.add(0, totalSteps);
+        if (generationHistory.size() > 10) {
+            generationHistory.remove(10);
+        }
+
+        List<Bio> nextGen = evolutionManager.breedNextGeneration(bots);
+
+        worldMap.clearResources();
+        for (int i = 0; i < 60; i++) worldMap.spawnFood();
+        for (int i = 0; i < 60; i++) worldMap.spawnPoison();
+
+        if (nextGen.isEmpty()) {
+            initializeFirstGeneration();
+            currentGeneration = 1;
+        } else {
+            bots = nextGen;
+            currentGeneration++;
+        }
+        totalSteps = 0;
     }
 
     public List<Bio> getBots() { return bots; }
     public int getCurrentGeneration() { return currentGeneration; }
     public int getTotalSteps() { return totalSteps; }
+    public List<Integer> getGenerationHistory() { return generationHistory; }
+    public List<Bio> getLastSurvivors() { return lastSurvivors; }
 }

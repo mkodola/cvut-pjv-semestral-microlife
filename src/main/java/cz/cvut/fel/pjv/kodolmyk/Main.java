@@ -2,49 +2,61 @@ package cz.cvut.fel.pjv.kodolmyk;
 
 import javafx.application.Application;
 import javafx.animation.AnimationTimer;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.geometry.VPos;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.Label;
+import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 
+import java.util.List;
 import java.util.Random;
 
 public class Main extends Application {
     private static final int GRID_WIDTH = 64;
     private static final int GRID_HEIGHT = 36;
     private static final int CELL_SIZE = 18;
-    private static final int RIGHT_PANEL_WIDTH = 240;
-    private static final int BOTTOM_PANEL_HEIGHT = 240;
+    private static final int RIGHT_PANEL_WIDTH = 260;
+    private static final int BOTTOM_PANEL_HEIGHT = 160;
 
-    private final WorldMap worldMap = new WorldMap(GRID_WIDTH, GRID_HEIGHT);// full grid
+    private final WorldMap worldMap = new WorldMap(GRID_WIDTH, GRID_HEIGHT); // full grid
     private SimulationEngine simulationEngine;
     private final Random random = new Random();
+    private int speedLevel = 1; // 1 — Realtime, 6 — Maximum skip
+
+    // Dynamic UI components for panel synchronization
+    private final Label[] historyLabels = new Label[10];
+    private final VBox[] survivorBoxes = new VBox[8];
+    private final Label[] survivorHealthLabels = new Label[8];
+    private final Label[] survivorGenLabels = new Label[8];
+    private Label generationValueLabel;
+    private Label stepsValueLabel;
+    private Label speedValueLabel;
 
     @Override
     public void start(Stage primaryStage) {
-        //size dependent on grid
+        // Size dependent on grid
         int canvasWidth = GRID_WIDTH * CELL_SIZE;
         int canvasHeight = GRID_HEIGHT * CELL_SIZE;
 
-        //food and poison spawn
+        // Food and poison spawn
         for (int i = 0; i < 60; i++) worldMap.spawnFood();
         for (int i = 0; i < 60; i++) worldMap.spawnPoison();
 
-        //64 bots spawn inside simulation engine
+        // 64 bots spawn inside simulation engine
         simulationEngine = new SimulationEngine(worldMap);
 
         Canvas canvas = new Canvas(canvasWidth, canvasHeight);
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
-        // game loop for real-time simulation
+        // Game loop for real-time simulation
         initGameLoop(gc);
 
         BorderPane root = buildLayout(canvas);
@@ -53,23 +65,52 @@ public class Main extends Application {
         int windowHeight = canvasHeight + BOTTOM_PANEL_HEIGHT;
 
         Scene scene = new Scene(root, windowWidth, windowHeight);
+
+        // Manual speed controls with arrow keys up to level 6
+        scene.setOnKeyPressed(event -> {
+            if (event.getCode() == javafx.scene.input.KeyCode.UP) {
+                if (speedLevel < 6) speedLevel++;
+            } else if (event.getCode() == javafx.scene.input.KeyCode.DOWN) {
+                if (speedLevel > 1) speedLevel--;
+            }
+        });
+
         primaryStage.setTitle("Evolution Simulation");
         primaryStage.setScene(scene);
         primaryStage.setMaximized(true);
         primaryStage.show();
     }
 
-    // extracted game loop initialization
+    // Extracted game loop initialization
     private void initGameLoop(GraphicsContext gc) {
         AnimationTimer gameLoop = new AnimationTimer() {
             private long lastUpdate = 0;
 
             @Override
             public void handle(long now) {
-                if (now - lastUpdate >= 50_000_000) {
-                    simulationEngine.nextTick();
+                if (speedLevel == 1) {
+                    if (now - lastUpdate >= 50_000_000) {
+                        simulationEngine.nextTick();
+                        render(gc);
+                        updatePanels();
+                        lastUpdate = now;
+                    }
+                } else {
+                    // Extreme speed levels support (10k and 100k steps per frame)
+                    int steps = switch (speedLevel) {
+                        case 2 -> 10;
+                        case 3 -> 100;
+                        case 4 -> 1000;
+                        case 5 -> 10000;
+                        case 6 -> 100000;
+                        default -> 1;
+                    };
+
+                    for (int i = 0; i < steps; i++) {
+                        simulationEngine.nextTick();
+                    }
                     render(gc);
-                    lastUpdate = now;
+                    updatePanels();
                 }
             }
         };
@@ -77,25 +118,138 @@ public class Main extends Application {
     }
 
     private BorderPane buildLayout(Canvas canvas) {
-        VBox rightPanelPlaceholder = new VBox();
-        rightPanelPlaceholder.setPrefWidth(RIGHT_PANEL_WIDTH);
-        rightPanelPlaceholder.setStyle("-fx-background-color: #1A1A1A; -fx-border-color: #2A2A2A; -fx-border-width: 0 0 0 1;");
+        // Right panel
+        VBox rightPanel = new VBox(10);
+        rightPanel.setPrefWidth(RIGHT_PANEL_WIDTH);
+        rightPanel.setPadding(new Insets(15));
+        rightPanel.setStyle("-fx-background-color: #141414; -fx-border-color: #2A2A2A; -fx-border-width: 0 0 0 1;");
 
-        HBox bottomPanelPlaceholder = new HBox();
-        bottomPanelPlaceholder.setPrefHeight(BOTTOM_PANEL_HEIGHT);
-        bottomPanelPlaceholder.setStyle("-fx-background-color: #1A1A1A; -fx-border-color: #2A2A2A; -fx-border-width: 1 0 0 0;");
+        Label historyTitle = new Label("LATEST ITERATIONS\nRESULTS:");
+        historyTitle.setFont(Font.font("Arial", FontWeight.BOLD, 13));
+        historyTitle.setTextFill(Color.web("#999999"));
+        rightPanel.getChildren().add(historyTitle);
+
+        VBox historyContainer = new VBox(5);
+        for (int i = 0; i < 10; i++) {
+            historyLabels[i] = new Label("-");
+            historyLabels[i].setFont(Font.font("Consolas", FontWeight.BOLD, 15));
+            historyLabels[i].setTextFill(Color.web("#00ff00"));
+            historyContainer.getChildren().add(historyLabels[i]);
+        }
+        rightPanel.getChildren().add(historyContainer);
+
+        // Bottom panel
+        HBox bottomPanel = new HBox(40);
+        bottomPanel.setPrefHeight(BOTTOM_PANEL_HEIGHT);
+        bottomPanel.setPadding(new Insets(15));
+        bottomPanel.setAlignment(Pos.CENTER_LEFT);
+        bottomPanel.setStyle("-fx-background-color: #141414; -fx-border-color: #2A2A2A; -fx-border-width: 1 0 0 0;");
+
+        VBox statsBox = new VBox(8);
+        statsBox.setAlignment(Pos.CENTER_LEFT);
+        Label stepsLabel = new Label("CURRENT STEP:");
+        stepsLabel.setTextFill(Color.GRAY);
+        stepsValueLabel = new Label("0");
+        stepsValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+        stepsValueLabel.setTextFill(Color.WHITE);
+
+        Label speedLabel = new Label("SPEED (UP/DOWN):");
+        speedLabel.setTextFill(Color.GRAY);
+        speedValueLabel = new Label("1x");
+        speedValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        speedValueLabel.setTextFill(Color.GOLD);
+        statsBox.getChildren().addAll(stepsLabel, stepsValueLabel, speedLabel, speedValueLabel);
+
+        VBox survivorsWrapper = new VBox(8);
+        survivorsWrapper.setAlignment(Pos.CENTER);
+        Label survivorsTitle = new Label("SURVIVORS IN LATEST ITERATION:");
+        survivorsTitle.setTextFill(Color.web("#999999"));
+        survivorsTitle.setFont(Font.font("Arial", FontWeight.BOLD, 12));
+
+        HBox survivorsRow = new HBox(8);
+        for (int i = 0; i < 8; i++) {
+            survivorBoxes[i] = new VBox(2);
+            survivorBoxes[i].setPrefSize(45, 55);
+            survivorBoxes[i].setAlignment(Pos.CENTER);
+            survivorBoxes[i].setStyle("-fx-background-color: #222222; -fx-border-color: #333333; -fx-border-radius: 3; -fx-background-radius: 3;");
+
+            survivorHealthLabels[i] = new Label("-");
+            survivorHealthLabels[i].setFont(Font.font("Arial", FontWeight.BOLD, 14));
+            survivorHealthLabels[i].setTextFill(Color.WHITE);
+
+            survivorGenLabels[i] = new Label("-");
+            survivorGenLabels[i].setFont(Font.font("Arial", FontWeight.NORMAL, 11));
+            survivorGenLabels[i].setTextFill(Color.web("#BBBBBB"));
+
+            survivorBoxes[i].getChildren().addAll(survivorHealthLabels[i], survivorGenLabels[i]);
+            survivorsRow.getChildren().add(survivorBoxes[i]);
+        }
+        survivorsWrapper.getChildren().addAll(survivorsTitle, survivorsRow);
+
+        VBox genBox = new VBox(5);
+        genBox.setAlignment(Pos.CENTER);
+        Label generationLabel = new Label("GENERATION NUMBER:");
+        generationLabel.setTextFill(Color.GRAY);
+        generationValueLabel = new Label("1");
+        generationValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 36));
+        generationValueLabel.setTextFill(Color.web("#00ffaa"));
+        genBox.getChildren().addAll(generationLabel, generationValueLabel);
+
+        bottomPanel.getChildren().addAll(statsBox, survivorsWrapper, genBox);
 
         BorderPane root = new BorderPane(canvas);
-        // dark background
+        // Dark background
         root.setStyle("-fx-background-color: #121212; -fx-padding: 20;");
         root.setCenter(canvas);
-        root.setRight(rightPanelPlaceholder);
-        root.setBottom(bottomPanelPlaceholder);
+        root.setRight(rightPanel);
+        root.setBottom(bottomPanel);
 
         return root;
     }
 
-    //draws the background grid and walls
+    private void updatePanels() {
+        stepsValueLabel.setText(String.valueOf(simulationEngine.getTotalSteps()));
+        generationValueLabel.setText(String.valueOf(simulationEngine.getCurrentGeneration()));
+
+        // Comprehensive description mapping for speed levels up to 6
+        speedValueLabel.setText(switch (speedLevel) {
+            case 1 -> "1x (Real-time)";
+            case 2 -> "10x (Fast)";
+            case 3 -> "100x (Very Fast)";
+            case 4 -> "1000x (Ultra Speed)";
+            case 5 -> "10000x (Hyper Speed)";
+            case 6 -> "100000x (Max Skip)";
+            default -> "1x";
+        });
+
+        List<Integer> history = simulationEngine.getGenerationHistory();
+        for (int i = 0; i < 10; i++) {
+            if (i < history.size()) {
+                historyLabels[i].setText(String.format("Round %02d: %d steps", history.size() - i, history.get(i)));
+            } else {
+                historyLabels[i].setText("-");
+            }
+        }
+
+        List<Bio> survivors = simulationEngine.getLastSurvivors();
+        for (int i = 0; i < 8; i++) {
+            if (i < survivors.size()) {
+                Bio bot = survivors.get(i);
+                survivorHealthLabels[i].setText(String.valueOf(bot.getHealth()));
+                survivorGenLabels[i].setText(""+bot.getSurvivalCount());
+
+                Color c = bot.getColor();
+                String hexColor = String.format("#%02X%02X%02X", (int)(c.getRed()*255), (int)(c.getGreen()*255), (int)(c.getBlue()*255));
+                survivorBoxes[i].setStyle("-fx-background-color: " + hexColor + "; -fx-border-color: white; -fx-border-width: 0.5; -fx-border-radius: 3; -fx-background-radius: 3;");
+            } else {
+                survivorHealthLabels[i].setText("-");
+                survivorGenLabels[i].setText("-");
+                survivorBoxes[i].setStyle("-fx-background-color: #222222; -fx-border-color: #333333; -fx-border-radius: 3; -fx-background-radius: 3;");
+            }
+        }
+    }
+
+    // Draws the background grid and walls
     private void render(GraphicsContext gc) {
         for (int x = 0; x < worldMap.getWidth(); x++) {
             for (int y = 0; y < worldMap.getHeight(); y++) {
@@ -121,7 +275,7 @@ public class Main extends Application {
             }
         }
 
-        //bots adding to map
+        // Bots adding to map
         gc.setFont(Font.font("Arial", FontWeight.BOLD, 11));
         gc.setTextAlign(TextAlignment.CENTER);
         gc.setTextBaseline(VPos.CENTER);

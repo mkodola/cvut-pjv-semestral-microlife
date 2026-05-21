@@ -13,9 +13,9 @@ public class Bio {
     private int health;
     private Direction direction;
     private int instructionPointer;
-    private final int generation;
+    private final int survivalCount;
     private final Genome genome;
-    private boolean mutated = false; // Флаг для изменения цвета на голубой
+    private boolean mutated = false;
     private final Random random = new Random();
 
     //constructor for the first generation of bots
@@ -23,7 +23,7 @@ public class Bio {
         this.position = startPosition;
         this.health = HEALTH_START;
         this.instructionPointer = 0;
-        this.generation = 0;
+        this.survivalCount = 0;
         this.genome = new Genome();
         this.direction = Direction.values()[random.nextInt(8)];
     }
@@ -33,12 +33,14 @@ public class Bio {
         this.position = startPosition;
         this.health = HEALTH_START;
         this.instructionPointer = 0;
-        this.generation = parent.getGeneration() + 1;
         this.genome = new Genome(parent.getGenome());
         this.direction = Direction.values()[random.nextInt(8)];
         this.mutated = isMutant;
         if (isMutant) {
             this.genome.mutate();
+            this.survivalCount = 0;
+        } else {
+            this.survivalCount = parent.getSurvivalCount();
         }
     }
 
@@ -60,7 +62,7 @@ public class Bio {
     public int getInstructionPointer() { return instructionPointer; }
     public void setInstructionPointer(int ip) { this.instructionPointer = ip; }
 
-    public int getGeneration() { return generation; }
+    public int getSurvivalCount() { return survivalCount; }
     public Genome getGenome() { return genome; }
 
     public boolean isMutated() { return mutated; }
