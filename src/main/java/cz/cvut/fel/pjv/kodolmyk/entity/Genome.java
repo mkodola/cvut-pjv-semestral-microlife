@@ -24,7 +24,7 @@ public class Genome {
      *
      * @param parentGenome the genome to copy
      */
-    public Genome(Genome parentGenome) {
+    public Genome(final Genome parentGenome) {
         System.arraycopy(parentGenome.instructions, 0, this.instructions, 0, MIND_SIZE);
     }
 
@@ -34,7 +34,7 @@ public class Genome {
      * @param address the instruction index; any integer value is accepted
      * @return the instruction value at the resolved address
      */
-    public int getCommand(int address) {
+    public int getCommand(final int address) {
         // floorMod handles negative addresses correctly, unlike Java's % operator
         return instructions[Math.floorMod(address, MIND_SIZE)];
     }
@@ -45,7 +45,7 @@ public class Genome {
      * @param address the instruction index; any integer value is accepted
      * @param value the new instruction value to store
      */
-    public void setCommand(int address, int value) {
+    public void setCommand(final int address, final int value) {
         instructions[Math.floorMod(address, MIND_SIZE)] = value;
     }
 
@@ -54,7 +54,7 @@ public class Genome {
      */
     public void mutate() {
         // Limit the number of mutations so offspring remain related to their parent
-        int mutations = 1 + random.nextInt(3);
+        final int mutations = 1 + random.nextInt(3);
         for (int i = 0; i < mutations; i++) {
             instructions[random.nextInt(MIND_SIZE)] = random.nextInt(64);
         }

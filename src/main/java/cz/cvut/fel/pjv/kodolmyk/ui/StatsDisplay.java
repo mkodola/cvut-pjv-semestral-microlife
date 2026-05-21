@@ -22,14 +22,14 @@ public class StatsDisplay {
      * @return the built VBox containing step count and speed labels
      */
     public VBox build() {
-        VBox box = new VBox(8);
+        final VBox box = new VBox(8);
         box.setAlignment(Pos.CENTER_LEFT);
-        Label stepsLabel = new Label("CURRENT STEP:");
+        final Label stepsLabel = new Label("CURRENT STEP:");
         stepsLabel.setTextFill(Color.GRAY);
         stepsValueLabel = new Label("0");
         stepsValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 20));
         stepsValueLabel.setTextFill(Color.WHITE);
-        Label speedLabel = new Label("SPEED (arrows UP/DOWN):");
+        final Label speedLabel = new Label("SPEED (arrows UP/DOWN):");
         speedLabel.setTextFill(Color.GRAY);
         speedValueLabel = new Label("1x");
         speedValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
@@ -44,7 +44,7 @@ public class StatsDisplay {
      * @param engine the current engine used to read the total step count
      * @param speedLevel the active speed level (0 = paused, 1-5 = increasing multipliers)
      */
-    public void update(SimulationEngine engine, int speedLevel) {
+    public void update(final SimulationEngine engine, final int speedLevel) {
         stepsValueLabel.setText(String.valueOf(engine.getTotalSteps()));
         // Map integer speed levels to human-readable strings shown in the UI
         speedValueLabel.setText(switch (speedLevel) {

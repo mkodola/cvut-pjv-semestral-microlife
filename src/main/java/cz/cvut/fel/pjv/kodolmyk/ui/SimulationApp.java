@@ -36,9 +36,9 @@ public class SimulationApp extends Application {
      * @param primaryStage the top-level window provided by the JavaFX runtime
      */
     @Override
-    public void start(Stage primaryStage) {
-        int canvasWidth = GRID_WIDTH * CELL_SIZE;
-        int canvasHeight = GRID_HEIGHT * CELL_SIZE;
+    public void start(final Stage primaryStage) {
+        final int canvasWidth = GRID_WIDTH * CELL_SIZE;
+        final int canvasHeight = GRID_HEIGHT * CELL_SIZE;
 
         for (int i = 0; i < 60; i++) worldMap.spawnFood();
         for (int i = 0; i < 60; i++) worldMap.spawnPoison();
@@ -46,18 +46,18 @@ public class SimulationApp extends Application {
         uiController = new UiController(worldMap, new SimulationEngine(worldMap));
         renderer = new SimulationRenderer(worldMap, CELL_SIZE);
 
-        Canvas canvas = new Canvas(canvasWidth, canvasHeight);
-        GraphicsContext gc = canvas.getGraphicsContext2D();
+        final Canvas canvas = new Canvas(canvasWidth, canvasHeight);
+        final GraphicsContext gc = canvas.getGraphicsContext2D();
 
         // Wall drawing handler shared between press and drag so lines are drawn continuously
-        javafx.event.EventHandler<javafx.scene.input.MouseEvent> handleWallDrawing = event -> {
-            String mode = uiController.getMouseMode();
+        final javafx.event.EventHandler<javafx.scene.input.MouseEvent> handleWallDrawing = event -> {
+            final String mode = uiController.getMouseMode();
             if ("NONE".equals(mode)) return;
-            int cellX = (int) (event.getX() / CELL_SIZE);
-            int cellY = (int) (event.getY() / CELL_SIZE);
+            final int cellX = (int) (event.getX() / CELL_SIZE);
+            final int cellY = (int) (event.getY() / CELL_SIZE);
             // Ignore clicks on the outer border cells to prevent erasing permanent boundary walls
             if (cellX <= 0 || cellX >= GRID_WIDTH - 1 || cellY <= 0 || cellY >= GRID_HEIGHT - 1) return;
-            Coordinates targetPos = new Coordinates(cellX, cellY);
+            final Coordinates targetPos = new Coordinates(cellX, cellY);
             if ("WALL".equals(mode)) {
                 worldMap.setCell(targetPos, CellType.WALL);
             } else if ("ERASE".equals(mode) && worldMap.checkCell(targetPos) == CellType.WALL) {
@@ -70,8 +70,8 @@ public class SimulationApp extends Application {
 
         initGameLoop(gc);
 
-        BorderPane root = uiController.buildLayout(canvas);
-        Scene scene = new Scene(root, canvasWidth + RIGHT_PANEL_WIDTH, canvasHeight + BOTTOM_PANEL_HEIGHT);
+        final BorderPane root = uiController.buildLayout(canvas);
+        final Scene scene = new Scene(root, canvasWidth + RIGHT_PANEL_WIDTH, canvasHeight + BOTTOM_PANEL_HEIGHT);
 
         // Use an EventFilter on the scene so speed keys fire regardless of which node has focus
         scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
@@ -104,18 +104,18 @@ public class SimulationApp extends Application {
      *
      * @param gc the graphics context used to paint the canvas after each tick batch
      */
-    private void initGameLoop(GraphicsContext gc) {
-        javafx.concurrent.ScheduledService<Void> simulationService = new javafx.concurrent.ScheduledService<>() {
+    private void initGameLoop(final GraphicsContext gc) {
+        final javafx.concurrent.ScheduledService<Void> simulationService = new javafx.concurrent.ScheduledService<>() {
             @Override
             protected javafx.concurrent.Task<Void> createTask() {
                 return new javafx.concurrent.Task<>() {
                     @Override
                     protected Void call() {
-                        int level = uiController.getSpeedLevel();
+                        final int level = uiController.getSpeedLevel();
                         if (level == 0) return null;
-                        SimulationEngine engine = uiController.getSimulationEngine();
+                        final SimulationEngine engine = uiController.getSimulationEngine();
                         // Higher speed levels batch multiple ticks per service interval
-                        int steps = switch (level) {
+                        final int steps = switch (level) {
                             case 2 -> 10;
                             case 3 -> 100;
                             case 4 -> 1000;

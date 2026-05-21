@@ -27,7 +27,7 @@ public class SimulationRenderer {
      * @param worldMap the grid whose cells are drawn each frame
      * @param cellSize the pixel width and height of each grid cell
      */
-    public SimulationRenderer(WorldMap worldMap, int cellSize) {
+    public SimulationRenderer(final WorldMap worldMap, final int cellSize) {
         this.worldMap = worldMap;
         this.cellSize = cellSize;
     }
@@ -38,10 +38,10 @@ public class SimulationRenderer {
      * @param gc the graphics context to paint into
      * @param engine the engine providing the current bot list
      */
-    public void render(GraphicsContext gc, SimulationEngine engine) {
+    public void render(final GraphicsContext gc, final SimulationEngine engine) {
         for (int x = 0; x < worldMap.getWidth(); x++) {
             for (int y = 0; y < worldMap.getHeight(); y++) {
-                CellType type = worldMap.checkCell(new Coordinates(x, y));
+                final CellType type = worldMap.checkCell(new Coordinates(x, y));
                 if (type == CellType.WALL) {
                     gc.setFill(Color.GRAY);
                 } else if (type == CellType.FOOD) {
@@ -63,11 +63,11 @@ public class SimulationRenderer {
         gc.setTextAlign(TextAlignment.CENTER);
         gc.setTextBaseline(VPos.CENTER);
 
-        for (Bio bio : engine.getBots()) {
+        for (final Bio bio : engine.getBots()) {
             if (bio.getHealth() > 0) {
-                Coordinates pos = bio.getPosition();
-                int x = pos.x();
-                int y = pos.y();
+                final Coordinates pos = bio.getPosition();
+                final int x = pos.x();
+                final int y = pos.y();
                 gc.setFill(bio.getColor());
                 // Inset by 1px so the bot square doesn't overlap the grid line
                 gc.fillRect(x * cellSize + 1, y * cellSize + 1, cellSize - 2, cellSize - 2);

@@ -18,11 +18,11 @@ public class LogLevelControl {
      * @return the built VBox containing the label and selector
      */
     public VBox build() {
-        VBox box = new VBox(5);
+        final VBox box = new VBox(5);
         box.setAlignment(Pos.CENTER_LEFT);
-        Label label = new Label("LOG LEVEL:");
+        final Label label = new Label("LOG LEVEL:");
         label.setTextFill(Color.GRAY);
-        ComboBox<String> selector = new ComboBox<>();
+        final ComboBox<String> selector = new ComboBox<>();
         selector.setFocusTraversable(false);
         selector.getItems().addAll("INFO", "DEBUG", "OFF");
         selector.setValue("INFO");
@@ -37,11 +37,11 @@ public class LogLevelControl {
      *
      * @param level the selected level string: "INFO", "DEBUG", or "OFF"
      */
-    private void applyLevel(String level) {
+    private void applyLevel(final String level) {
         // Cast to Logback's concrete type to access the runtime level-change API
-        ch.qos.logback.classic.LoggerContext ctx =
+        final ch.qos.logback.classic.LoggerContext ctx =
                 (ch.qos.logback.classic.LoggerContext) org.slf4j.LoggerFactory.getILoggerFactory();
-        ch.qos.logback.classic.Level logbackLevel = switch (level) {
+        final ch.qos.logback.classic.Level logbackLevel = switch (level) {
             case "OFF" -> ch.qos.logback.classic.Level.OFF;
             case "DEBUG" -> ch.qos.logback.classic.Level.DEBUG;
             default -> ch.qos.logback.classic.Level.INFO;

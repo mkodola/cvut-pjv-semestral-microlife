@@ -23,7 +23,7 @@ public class DirectionTest {
      */
     @Test
     public void testDirectionsAreNotNull() {
-        for (Direction dir : Direction.values()) {
+        for (final Direction dir : Direction.values()) {
             assertNotNull(dir, "Direction vector elements must not be null");
         }
     }
@@ -34,8 +34,8 @@ public class DirectionTest {
      */
     @Test
     public void testDirectionOrdinalBounds() {
-        for (Direction dir : Direction.values()) {
-            int ordinal = dir.ordinal();
+        for (final Direction dir : Direction.values()) {
+            final int ordinal = dir.ordinal();
             assertTrue(ordinal >= 0 && ordinal < 8, "Direction ordinal must be between 0 and 7");
         }
     }

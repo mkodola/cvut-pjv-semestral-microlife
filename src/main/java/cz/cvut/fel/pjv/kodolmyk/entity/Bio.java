@@ -25,7 +25,7 @@ public class Bio {
      *
      * @param startPosition the grid cell where this bot is placed
      */
-    public Bio(Coordinates startPosition) {
+    public Bio(final Coordinates startPosition) {
         this.position = startPosition;
         this.health = HEALTH_START;
         this.instructionPointer = 0;
@@ -42,7 +42,7 @@ public class Bio {
      * @param parent the bot whose genome is copied
      * @param isMutant if true, the genome is mutated and the survival count is reset to zero
      */
-    public Bio(Coordinates startPosition, Bio parent, boolean isMutant) {
+    public Bio(final Coordinates startPosition, final Bio parent, final boolean isMutant) {
         this.position = startPosition;
         this.health = HEALTH_START;
         this.instructionPointer = 0;
@@ -68,7 +68,7 @@ public class Bio {
     }
 
     public Coordinates getPosition() { return position; }
-    public void setPosition(Coordinates position) { this.position = position; }
+    public void setPosition(final Coordinates position) { this.position = position; }
 
     public int getHealth() { return health; }
 
@@ -77,17 +77,17 @@ public class Bio {
      *
      * @param health the desired health value
      */
-    public void setHealth(int health) { this.health = Math.min(health, HEALTH_MAX); }
+    public void setHealth(final int health) { this.health = Math.min(health, HEALTH_MAX); }
 
     public Direction getDirection() { return direction; }
-    public void setDirection(Direction direction) { this.direction = direction; }
+    public void setDirection(final Direction direction) { this.direction = direction; }
 
     public int getInstructionPointer() { return instructionPointer; }
-    public void setInstructionPointer(int ip) { this.instructionPointer = ip; }
+    public void setInstructionPointer(final int ip) { this.instructionPointer = ip; }
 
     public int getSurvivalCount() { return survivalCount; }
     public Genome getGenome() { return genome; }
 
     public boolean isMutated() { return mutated; }
-    public void setMutated(boolean mutated) { this.mutated = mutated; }
+    public void setMutated(final boolean mutated) { this.mutated = mutated; }
 }

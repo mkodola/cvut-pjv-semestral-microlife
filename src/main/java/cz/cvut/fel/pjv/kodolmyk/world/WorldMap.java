@@ -19,7 +19,7 @@ public class WorldMap {
      * @param width the number of columns
      * @param height the number of rows
      */
-    public WorldMap(int width, int height) {
+    public WorldMap(final int width, final int height) {
         this.width = width;
         this.height = height;
         this.grid = new CellType[width][height];
@@ -63,7 +63,7 @@ public class WorldMap {
      * @param coords the grid position to inspect
      * @return the CellType at that position, or WALL if out of bounds
      */
-    public CellType checkCell(Coordinates coords) {
+    public CellType checkCell(final Coordinates coords) {
         if (coords.x() < 0 || coords.x() >= width || coords.y() < 0 || coords.y() >= height) {
             return CellType.WALL;
         }
@@ -77,7 +77,7 @@ public class WorldMap {
      * @param coords the grid position to update
      * @param type the new cell type to assign
      */
-    public void setCell(Coordinates coords, CellType type) {
+    public void setCell(final Coordinates coords, final CellType type) {
         if (coords.x() >= 0 && coords.x() < width && coords.y() >= 0 && coords.y() < height) {
             grid[coords.x()][coords.y()] = type;
         }
@@ -89,12 +89,12 @@ public class WorldMap {
     /** Spawns one poison unit on a randomly chosen empty cell. */
     public void spawnPoison() { spawnResource(CellType.POISON); }
 
-    private void spawnResource(CellType type) {
+    private void spawnResource(final CellType type) {
         int attempts = 0;
         // Cap retries to avoid an infinite loop when the grid is nearly full
         while (attempts < 100) {
-            int x = random.nextInt(width);
-            int y = random.nextInt(height);
+            final int x = random.nextInt(width);
+            final int y = random.nextInt(height);
             if (grid[x][y] == CellType.EMPTY) {
                 grid[x][y] = type;
                 break;

@@ -27,7 +27,7 @@ public class BottomPanel {
      * @param onMouseModeChange callback invoked when the user switches wall-drawing mode
      * @param onRestart callback invoked when the user clicks the Restart button
      */
-    public BottomPanel(WorldMap worldMap, Consumer<String> onMouseModeChange, Runnable onRestart) {
+    public BottomPanel(final WorldMap worldMap, final Consumer<String> onMouseModeChange, final Runnable onRestart) {
         this.wallModeControl = new WallModeControl(onMouseModeChange);
         this.spawnerControl = new SpawnerControl(worldMap);
         this.resetControl = new EngineResetControl(onRestart);
@@ -39,7 +39,7 @@ public class BottomPanel {
      * @return the fully assembled bottom panel ready to be added to the scene
      */
     public HBox build() {
-        HBox panel = new HBox(30);
+        final HBox panel = new HBox(30);
         panel.setPrefHeight(160);
         panel.setPadding(new Insets(15));
         panel.setAlignment(Pos.CENTER_LEFT);
@@ -62,7 +62,7 @@ public class BottomPanel {
      * @param engine the current simulation engine
      * @param speedLevel the current speed level used by the stats display
      */
-    public void update(SimulationEngine engine, int speedLevel) {
+    public void update(final SimulationEngine engine, final int speedLevel) {
         statsDisplay.update(engine, speedLevel);
         survivorsDisplay.update(engine.getLastSurvivors());
         generationDisplay.update(engine);

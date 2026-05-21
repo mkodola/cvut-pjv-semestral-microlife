@@ -21,9 +21,9 @@ public class GenerationDisplay {
      * @return the built VBox containing the generation number label
      */
     public VBox build() {
-        VBox box = new VBox(5);
+        final VBox box = new VBox(5);
         box.setAlignment(Pos.CENTER);
-        Label label = new Label("GENERATION NUMBER:");
+        final Label label = new Label("GENERATION NUMBER:");
         label.setTextFill(Color.GRAY);
         generationValueLabel = new Label("1");
         generationValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 36));
@@ -37,7 +37,7 @@ public class GenerationDisplay {
      *
      * @param engine the current simulation engine
      */
-    public void update(SimulationEngine engine) {
+    public void update(final SimulationEngine engine) {
         generationValueLabel.setText(String.valueOf(engine.getCurrentGeneration()));
     }
 }

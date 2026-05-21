@@ -33,7 +33,7 @@ public class RightPanel {
      * @param engineSupplier provides the current engine to the file handler at save/load time
      * @param onStateLoaded callback invoked after a successful load to refresh all panels
      */
-    public RightPanel(Canvas canvas, Supplier<SimulationEngine> engineSupplier, Runnable onStateLoaded) {
+    public RightPanel(final Canvas canvas, final Supplier<SimulationEngine> engineSupplier, final Runnable onStateLoaded) {
         this.canvas = canvas;
         this.fileHandler = new SimulationFileHandler(engineSupplier, onStateLoaded);
     }
@@ -44,7 +44,7 @@ public class RightPanel {
      * @return the fully built VBox ready to be added to the scene
      */
     public VBox build() {
-        VBox panel = new VBox(10);
+        final VBox panel = new VBox(10);
         panel.setPrefWidth(260);
         panel.setPadding(new Insets(15));
         panel.setStyle("-fx-background-color: #141414; -fx-border-color: #2A2A2A; -fx-border-width: 0 0 0 1;");
@@ -55,25 +55,25 @@ public class RightPanel {
     }
 
     private VBox buildHistorySection() {
-        Label title = new Label("LATEST ITERATIONS:");
+        final Label title = new Label("LATEST ITERATIONS:");
         title.setFont(Font.font("Arial", FontWeight.BOLD, 13));
         title.setTextFill(Color.web("#999999"));
-        VBox container = new VBox(5);
+        final VBox container = new VBox(5);
         for (int i = 0; i < 10; i++) {
             historyLabels[i] = new Label("-");
             historyLabels[i].setFont(Font.font("Arial", FontWeight.BOLD, 18));
             historyLabels[i].setTextFill(Color.web("#b8c918"));
             container.getChildren().add(historyLabels[i]);
         }
-        VBox section = new VBox(5);
+        final VBox section = new VBox(5);
         section.getChildren().addAll(title, container);
         return section;
     }
 
     private VBox buildRecordSection() {
-        VBox box = new VBox(5);
+        final VBox box = new VBox(5);
         box.setPadding(new Insets(20, 0, 0, 0));
-        Label title = new Label("ALL-TIME RECORD:");
+        final Label title = new Label("ALL-TIME RECORD:");
         title.setFont(Font.font("Arial", FontWeight.BOLD, 13));
         title.setTextFill(Color.web("#999999"));
         recordValueLabel = new Label("0");
@@ -84,7 +84,7 @@ public class RightPanel {
     }
 
     private Button buildSaveButton() {
-        Button btn = new Button("Save State");
+        final Button btn = new Button("Save State");
         btn.setFocusTraversable(false);
         btn.setStyle("-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333; -fx-font-weight: bold;");
         btn.setOnAction(_ -> fileHandler.saveToFile(canvas.getScene().getWindow()));
@@ -92,7 +92,7 @@ public class RightPanel {
     }
 
     private Button buildLoadButton() {
-        Button btn = new Button("Load State");
+        final Button btn = new Button("Load State");
         btn.setFocusTraversable(false);
         btn.setStyle("-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333; -fx-font-weight: bold;");
         btn.setOnAction(_ -> fileHandler.loadFromFile(canvas.getScene().getWindow()));
@@ -104,11 +104,11 @@ public class RightPanel {
      *
      * @param engine the current engine used to read generation history and total steps
      */
-    public void update(SimulationEngine engine) {
-        List<Integer> history = engine.getGenerationHistory();
+    public void update(final SimulationEngine engine) {
+        final List<Integer> history = engine.getGenerationHistory();
         for (int i = 0; i < 10; i++) {
             if (i < history.size()) {
-                int value = history.get(i);
+                final int value = history.get(i);
                 historyLabels[i].setText(String.valueOf(value));
                 // Track the record across all generations seen since launch
                 if (value > allTimeMaxRecord) allTimeMaxRecord = value;

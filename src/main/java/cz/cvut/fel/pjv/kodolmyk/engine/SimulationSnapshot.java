@@ -32,8 +32,8 @@ public class SimulationSnapshot {
      * @param bots flat representations of every bot in the simulation
      * @param modifiedCells all non-empty cells that deviate from the default empty grid
      */
-    public SimulationSnapshot(int currentGeneration, int totalSteps, int mapWidth, int mapHeight,
-                               List<BotData> bots, List<CellData> modifiedCells) {
+    public SimulationSnapshot(final int currentGeneration, final int totalSteps, final int mapWidth, final int mapHeight,
+                               final List<BotData> bots, final List<CellData> modifiedCells) {
         this.currentGeneration = currentGeneration;
         this.totalSteps = totalSteps;
         this.mapWidth = mapWidth;
@@ -45,7 +45,7 @@ public class SimulationSnapshot {
     public int getCurrentGeneration() { return currentGeneration; }
     public int getTotalSteps() { return totalSteps; }
     public List<BotData> getBots() { return bots; }
-    public void setBots(List<BotData> bots) { this.bots = bots; }
+    public void setBots(final List<BotData> bots) { this.bots = bots; }
     public List<CellData> getModifiedCells() { return modifiedCells; }
 
     /**
@@ -66,7 +66,7 @@ public class SimulationSnapshot {
          *
          * @param bot the bot to serialize into this record
          */
-        public BotData(Bio bot) {
+        public BotData(final Bio bot) {
             this.x = bot.getPosition().x();
             this.y = bot.getPosition().y();
             this.health = bot.getHealth();
@@ -82,21 +82,21 @@ public class SimulationSnapshot {
         }
 
         public int getX() { return x; }
-        public void setX(int x) { this.x = x; }
+        public void setX(final int x) { this.x = x; }
         public int getY() { return y; }
-        public void setY(int y) { this.y = y; }
+        public void setY(final int y) { this.y = y; }
         public int getHealth() { return health; }
-        public void setHealth(int health) { this.health = health; }
+        public void setHealth(final int health) { this.health = health; }
         public Direction getDirection() { return direction; }
-        public void setDirection(Direction direction) { this.direction = direction; }
+        public void setDirection(final Direction direction) { this.direction = direction; }
         public int getInstructionPointer() { return instructionPointer; }
-        public void setInstructionPointer(int ip) { this.instructionPointer = ip; }
+        public void setInstructionPointer(final int ip) { this.instructionPointer = ip; }
         public int getSurvivalCount() { return survivalCount; }
-        public void setSurvivalCount(int count) { this.survivalCount = count; }
+        public void setSurvivalCount(final int count) { this.survivalCount = count; }
         public boolean isMutated() { return mutated; }
-        public void setMutated(boolean mutated) { this.mutated = mutated; }
+        public void setMutated(final boolean mutated) { this.mutated = mutated; }
         public int[] getInstructions() { return instructions; }
-        public void setInstructions(int[] inst) { this.instructions = inst; }
+        public void setInstructions(final int[] inst) { this.instructions = inst; }
     }
 
     /**
@@ -117,7 +117,7 @@ public class SimulationSnapshot {
          * @param y the row index
          * @param type the cell type at this position
          */
-        public CellData(int x, int y, CellType type) {
+        public CellData(final int x, final int y, final CellType type) {
             this.x = x;
             this.y = y;
             this.type = type;

@@ -28,7 +28,7 @@ public class EvolutionManager {
      *
      * @param worldMap the simulation grid used to find valid empty spawn positions
      */
-    public EvolutionManager(WorldMap worldMap) {
+    public EvolutionManager(final WorldMap worldMap) {
         this.worldMap = worldMap;
     }
 
@@ -38,24 +38,24 @@ public class EvolutionManager {
      * @param currentBots the full bot list from the just-ended generation
      * @return the new generation ready to simulate, or an empty list on extinction
      */
-    public List<Bio> breedNextGeneration(List<Bio> currentBots) {
-        List<Bio> survivors = currentBots.stream()
+    public List<Bio> breedNextGeneration(final List<Bio> currentBots) {
+        final List<Bio> survivors = currentBots.stream()
                 .filter(b -> b.getHealth() > 0)
                 .limit(END_BIOS_LIVE)
                 .toList();
 
-        List<Bio> nextGenerationBots = new ArrayList<>();
+        final List<Bio> nextGenerationBots = new ArrayList<>();
         if (survivors.isEmpty()) return nextGenerationBots;
 
-        for (Bio parent : survivors) {
+        for (final Bio parent : survivors) {
             // Bio.survivalCount is final, so we use an anonymous subclass to increment it
             // without modifying the original parent object
-            Bio upgradedParent = new Bio(parent.getPosition()) {
+            final Bio upgradedParent = new Bio(parent.getPosition()) {
                 @Override public int getSurvivalCount() { return parent.getSurvivalCount() + 1; }
                 @Override public Genome getGenome() { return parent.getGenome(); }
                 @Override public boolean isMutated() { return parent.isMutated(); }
             };
-            Bio refreshedParent = new Bio(parent.getPosition(), upgradedParent, false);
+            final Bio refreshedParent = new Bio(parent.getPosition(), upgradedParent, false);
             refreshedParent.setMutated(parent.isMutated());
             nextGenerationBots.add(refreshedParent);
 
@@ -68,13 +68,13 @@ public class EvolutionManager {
         }
 
         // Scatter every new bot to a random empty cell so starting position confers no advantage
-        List<Bio> finalizedBots = new ArrayList<>();
-        for (Bio newBot : nextGenerationBots) {
+        final List<Bio> finalizedBots = new ArrayList<>();
+        for (final Bio newBot : nextGenerationBots) {
             boolean placed = false;
             while (!placed) {
-                int x = random.nextInt(worldMap.getWidth());
-                int y = random.nextInt(worldMap.getHeight());
-                Coordinates pos = new Coordinates(x, y);
+                final int x = random.nextInt(worldMap.getWidth());
+                final int y = random.nextInt(worldMap.getHeight());
+                final Coordinates pos = new Coordinates(x, y);
                 if (worldMap.checkCell(pos) == CellType.EMPTY) {
                     newBot.setPosition(pos);
                     finalizedBots.add(newBot);

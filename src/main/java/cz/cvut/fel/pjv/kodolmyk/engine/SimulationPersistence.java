@@ -26,15 +26,15 @@ public class SimulationPersistence {
      * @param totalSteps the step count within the current generation
      * @return a fully populated snapshot ready for JSON serialization
      */
-    public static SimulationSnapshot createSnapshot(List<Bio> bots, WorldMap worldMap, int generation, int totalSteps) {
-        List<SimulationSnapshot.BotData> botDataList = bots.stream()
+    public static SimulationSnapshot createSnapshot(final List<Bio> bots, final WorldMap worldMap, final int generation, final int totalSteps) {
+        final List<SimulationSnapshot.BotData> botDataList = bots.stream()
                 .map(SimulationSnapshot.BotData::new)
                 .toList();
 
-        List<SimulationSnapshot.CellData> cellDataList = new ArrayList<>();
+        final List<SimulationSnapshot.CellData> cellDataList = new ArrayList<>();
         for (int x = 0; x < worldMap.getWidth(); x++) {
             for (int y = 0; y < worldMap.getHeight(); y++) {
-                CellType type = worldMap.checkCell(new Coordinates(x, y));
+                final CellType type = worldMap.checkCell(new Coordinates(x, y));
                 // Skip empty cells — they are the default and do not need to be stored
                 if (type != CellType.EMPTY) {
                     cellDataList.add(new SimulationSnapshot.CellData(x, y, type));
@@ -50,16 +50,16 @@ public class SimulationPersistence {
      * @param botDataList the list of serialized bot records from a snapshot
      * @return a list of fully restored Bio instances with all state applied
      */
-    public static List<Bio> deserializeBots(List<SimulationSnapshot.BotData> botDataList) {
-        List<Bio> bots = new ArrayList<>();
-        for (SimulationSnapshot.BotData src : botDataList) {
-            Bio bot = new Bio(new Coordinates(src.getX(), src.getY()));
+    public static List<Bio> deserializeBots(final List<SimulationSnapshot.BotData> botDataList) {
+        final List<Bio> bots = new ArrayList<>();
+        for (final SimulationSnapshot.BotData src : botDataList) {
+            final Bio bot = new Bio(new Coordinates(src.getX(), src.getY()));
             bot.setHealth(src.getHealth());
             bot.setDirection(src.getDirection());
             bot.setInstructionPointer(src.getInstructionPointer());
             bot.setMutated(src.isMutated());
 
-            int[] savedInstructions = src.getInstructions();
+            final int[] savedInstructions = src.getInstructions();
             if (savedInstructions != null) {
                 for (int i = 0; i < Genome.MIND_SIZE; i++) {
                     bot.getGenome().setCommand(i, savedInstructions[i]);
@@ -69,7 +69,7 @@ public class SimulationPersistence {
             final int savedSurvivalCount = src.getSurvivalCount();
             // Override getSurvivalCount() in an anonymous subclass to restore the saved value
             // since Bio.survivalCount is final and cannot be written after construction
-            Bio finalizedBot = new Bio(bot.getPosition(), bot, false) {
+            final Bio finalizedBot = new Bio(bot.getPosition(), bot, false) {
                 @Override public int getSurvivalCount() { return savedSurvivalCount; }
             };
             // Copy all mutable state from the temporary bot into the finalized instance

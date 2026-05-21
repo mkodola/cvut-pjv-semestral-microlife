@@ -32,7 +32,7 @@ public class SimulationEngine {
      *
      * @param worldMap the grid used throughout the entire simulation lifetime
      */
-    public SimulationEngine(WorldMap worldMap) {
+    public SimulationEngine(final WorldMap worldMap) {
         this.worldMap = worldMap;
         this.actionHandler = new ActionHandler(worldMap);
         this.evolutionManager = new EvolutionManager(worldMap);
@@ -47,9 +47,9 @@ public class SimulationEngine {
         bots.clear();
         // Retry random positions until enough bots are placed on empty cells
         while (bots.size() < EvolutionManager.MAX_BIOS_COUNT) {
-            int x = random.nextInt(worldMap.getWidth());
-            int y = random.nextInt(worldMap.getHeight());
-            Coordinates pos = new Coordinates(x, y);
+            final int x = random.nextInt(worldMap.getWidth());
+            final int y = random.nextInt(worldMap.getHeight());
+            final Coordinates pos = new Coordinates(x, y);
             if (worldMap.checkCell(pos) == CellType.EMPTY) {
                 bots.add(new Bio(pos));
             }
@@ -60,16 +60,16 @@ public class SimulationEngine {
      * Advances the simulation by one tick.
      */
     public void nextTick() {
-        long aliveCount = bots.stream().filter(b -> b.getHealth() > 0).count();
+        final long aliveCount = bots.stream().filter(b -> b.getHealth() > 0).count();
         if (aliveCount <= EvolutionManager.END_BIOS_LIVE) {
             triggerEvolution();
             return;
         }
-        for (Bio bot : bots) {
+        for (final Bio bot : bots) {
             if (bot.getHealth() > 0) {
                 actionHandler.executeBotBehavior(bot);
                 // Check after each individual bot so we stop as soon as the threshold is reached
-                long currentAlive = bots.stream().filter(b -> b.getHealth() > 0).count();
+                final long currentAlive = bots.stream().filter(b -> b.getHealth() > 0).count();
                 if (currentAlive <= EvolutionManager.END_BIOS_LIVE) {
                     triggerEvolution();
                     return;
@@ -80,7 +80,7 @@ public class SimulationEngine {
     }
 
     private void triggerEvolution() {
-        List<Bio> survivors = bots.stream().filter(b -> b.getHealth() > 0).toList();
+        final List<Bio> survivors = bots.stream().filter(b -> b.getHealth() > 0).toList();
         this.lastSurvivors = new ArrayList<>(survivors);
         log.info("Generation {} completed.", currentGeneration);
 
@@ -88,7 +88,7 @@ public class SimulationEngine {
         generationHistory.add(0, totalSteps);
         if (generationHistory.size() > 10) generationHistory.remove(10);
 
-        List<Bio> nextGen = evolutionManager.breedNextGeneration(bots);
+        final List<Bio> nextGen = evolutionManager.breedNextGeneration(bots);
         worldMap.clearResources();
         for (int i = 0; i < 60; i++) worldMap.spawnFood();
         for (int i = 0; i < 60; i++) worldMap.spawnPoison();
@@ -119,7 +119,7 @@ public class SimulationEngine {
      *
      * @param snapshot the snapshot to load
      */
-    public void loadSnapshot(SimulationSnapshot snapshot) {
+    public void loadSnapshot(final SimulationSnapshot snapshot) {
         this.currentGeneration = snapshot.getCurrentGeneration();
         this.totalSteps = snapshot.getTotalSteps();
         this.generationHistory.clear();
@@ -131,7 +131,7 @@ public class SimulationEngine {
                 worldMap.setCell(new Coordinates(x, y), CellType.EMPTY);
             }
         }
-        for (SimulationSnapshot.CellData cell : snapshot.getModifiedCells()) {
+        for (final SimulationSnapshot.CellData cell : snapshot.getModifiedCells()) {
             worldMap.setCell(new Coordinates(cell.getX(), cell.getY()), cell.getType());
         }
         this.bots = SimulationPersistence.deserializeBots(snapshot.getBots());

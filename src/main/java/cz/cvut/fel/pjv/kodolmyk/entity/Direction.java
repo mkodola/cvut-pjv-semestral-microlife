@@ -19,7 +19,7 @@ public enum Direction {
     private final int dx;
     private final int dy;
 
-    Direction(int value, int dx, int dy) {
+    Direction(final int value, final int dx, final int dy) {
         this.value = value;
         this.dx = dx;
         this.dy = dy;
@@ -36,10 +36,10 @@ public enum Direction {
      * @param commandValue the relative rotation offset extracted from a genome instruction
      * @return the Direction that results from applying the rotation
      */
-    public static Direction getTargetDirection(int currentRotation, int commandValue) {
+    public static Direction getTargetDirection(final int currentRotation, final int commandValue) {
         // floorMod wraps correctly across the 8-direction circle for negative values too
-        int absoluteValue = Math.floorMod(commandValue + currentRotation, 8);
-        for (Direction dir : values()) {
+        final int absoluteValue = Math.floorMod(commandValue + currentRotation, 8);
+        for (final Direction dir : values()) {
             if (dir.value == absoluteValue) return dir;
         }
         return NORTH;

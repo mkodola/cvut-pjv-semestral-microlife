@@ -29,7 +29,7 @@ public class UiController {
      * @param worldMap the shared grid used by the simulation and UI controls
      * @param simulationEngine the initial engine instance; may be replaced on restart
      */
-    public UiController(WorldMap worldMap, SimulationEngine simulationEngine) {
+    public UiController(final WorldMap worldMap, final SimulationEngine simulationEngine) {
         this.worldMap = worldMap;
         this.simulationEngine = simulationEngine;
     }
@@ -49,11 +49,11 @@ public class UiController {
      * @param canvas the rendering canvas placed at the center of the layout
      * @return the root BorderPane ready to be set as the scene root
      */
-    public BorderPane buildLayout(Canvas canvas) {
+    public BorderPane buildLayout(final Canvas canvas) {
         rightPanel = new RightPanel(canvas, this::getSimulationEngine, this::updatePanels);
         bottomPanel = new BottomPanel(worldMap, mode -> mouseMode = mode, this::restart);
 
-        BorderPane root = new BorderPane(canvas);
+        final BorderPane root = new BorderPane(canvas);
         root.setStyle("-fx-background-color: #121212; -fx-padding: 20;");
         root.setCenter(canvas);
         root.setRight(rightPanel.build());

@@ -18,7 +18,7 @@ public class EngineResetControl {
      *
      * @param onRestart the action executed when the user clicks the Restart button
      */
-    public EngineResetControl(Runnable onRestart) {
+    public EngineResetControl(final Runnable onRestart) {
         this.onRestart = onRestart;
     }
 
@@ -28,11 +28,11 @@ public class EngineResetControl {
      * @return the built VBox ready to be added to the bottom panel
      */
     public VBox build() {
-        VBox box = new VBox(5);
+        final VBox box = new VBox(5);
         box.setAlignment(Pos.CENTER_LEFT);
-        Label label = new Label("RESET SYSTEM:");
+        final Label label = new Label("RESET SYSTEM:");
         label.setTextFill(Color.GRAY);
-        Button btnRestart = new Button("Restart");
+        final Button btnRestart = new Button("Restart");
         btnRestart.setFocusTraversable(false);
         btnRestart.setStyle("-fx-background-color: #b8c918; -fx-text-fill: black; -fx-font-weight: bold; -fx-pref-height: 60; -fx-pref-width: 90;");
         btnRestart.setOnAction(_ -> onRestart.run());

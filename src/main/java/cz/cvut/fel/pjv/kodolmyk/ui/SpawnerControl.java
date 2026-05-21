@@ -26,7 +26,7 @@ public class SpawnerControl {
      *
      * @param worldMap the grid on which resources are spawned or cleared
      */
-    public SpawnerControl(WorldMap worldMap) {
+    public SpawnerControl(final WorldMap worldMap) {
         this.worldMap = worldMap;
     }
 
@@ -36,13 +36,13 @@ public class SpawnerControl {
      * @return the built VBox ready to be added to the bottom panel
      */
     public VBox build() {
-        VBox box = new VBox(5);
+        final VBox box = new VBox(5);
         box.setAlignment(Pos.CENTER_LEFT);
-        Label label = new Label("QUICK SPAWN:");
+        final Label label = new Label("QUICK SPAWN:");
         label.setTextFill(Color.GRAY);
-        Button btnAddFood = new Button("+10 Food");
-        Button btnAddPoison = new Button("+10 Poison");
-        Button btnClearResources = new Button("Clear Map");
+        final Button btnAddFood = new Button("+10 Food");
+        final Button btnAddPoison = new Button("+10 Poison");
+        final Button btnClearResources = new Button("Clear Map");
         btnAddFood.setFocusTraversable(false);
         btnAddPoison.setFocusTraversable(false);
         btnClearResources.setFocusTraversable(false);
@@ -52,7 +52,7 @@ public class SpawnerControl {
         btnAddFood.setOnAction(_ -> { for (int i = 0; i < 10; i++) worldMap.spawnFood(); log.info("Manually spawned 10 units of food."); });
         btnAddPoison.setOnAction(_ -> { for (int i = 0; i < 10; i++) worldMap.spawnPoison(); log.info("Manually spawned 10 units of poison."); });
         btnClearResources.setOnAction(_ -> { worldMap.clearResources(); log.warn("World map resources cleared by observer."); });
-        GridPane grid = new GridPane();
+        final GridPane grid = new GridPane();
         grid.setHgap(8);
         grid.setVgap(8);
         grid.add(btnAddFood, 0, 0);

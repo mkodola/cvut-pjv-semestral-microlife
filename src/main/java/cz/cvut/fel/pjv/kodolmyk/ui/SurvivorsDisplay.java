@@ -31,12 +31,12 @@ public class SurvivorsDisplay {
      * @return the built VBox containing the title and the row of 8 survivor boxes
      */
     public VBox build() {
-        VBox wrapper = new VBox(8);
+        final VBox wrapper = new VBox(8);
         wrapper.setAlignment(Pos.CENTER);
-        Label title = new Label("SURVIVORS IN LATEST ITERATION:");
+        final Label title = new Label("SURVIVORS IN LATEST ITERATION:");
         title.setTextFill(Color.web("#999999"));
         title.setFont(Font.font("Arial", FontWeight.BOLD, 12));
-        HBox row = new HBox(8);
+        final HBox row = new HBox(8);
         for (int i = 0; i < 8; i++) {
             survivorBoxes[i] = new VBox(2);
             survivorBoxes[i].setPrefSize(45, 55);
@@ -61,15 +61,15 @@ public class SurvivorsDisplay {
      *
      * @param survivors the list of surviving bots from the last completed generation
      */
-    public void update(List<Bio> survivors) {
+    public void update(final List<Bio> survivors) {
         for (int i = 0; i < 8; i++) {
             if (i < survivors.size()) {
-                Bio bot = survivors.get(i);
+                final Bio bot = survivors.get(i);
                 healthLabels[i].setText(String.valueOf(bot.getHealth()));
                 genLabels[i].setText(String.valueOf(bot.getSurvivalCount()));
                 // Convert JavaFX Color float components to a CSS hex string for the inline style
-                Color c = bot.getColor();
-                String hex = String.format("#%02X%02X%02X",
+                final Color c = bot.getColor();
+                final String hex = String.format("#%02X%02X%02X",
                         (int)(c.getRed()*255), (int)(c.getGreen()*255), (int)(c.getBlue()*255));
                 survivorBoxes[i].setStyle("-fx-background-color: " + hex + ALIVE_STYLE_SUFFIX);
             } else {

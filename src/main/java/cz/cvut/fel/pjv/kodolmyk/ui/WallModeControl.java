@@ -24,7 +24,7 @@ public class WallModeControl {
      * @param onModeChange callback invoked with the new mode string ("NONE", "WALL", or "ERASE")
      *                     when the user clicks a button
      */
-    public WallModeControl(Consumer<String> onModeChange) {
+    public WallModeControl(final Consumer<String> onModeChange) {
         this.onModeChange = onModeChange;
     }
 
@@ -32,13 +32,13 @@ public class WallModeControl {
      * Constructs and returns the wall mode VBox with all three toggle buttons wired up.
      */
     public VBox build() {
-        VBox box = new VBox(5);
+        final VBox box = new VBox(5);
         box.setAlignment(Pos.CENTER_LEFT);
-        Label label = new Label("MOUSE MODE:");
+        final Label label = new Label("MOUSE MODE:");
         label.setTextFill(Color.GRAY);
-        Button btnNone = new Button("Cursor");
-        Button btnWall = new Button("Draw Walls");
-        Button btnErase = new Button("Erase Walls");
+        final Button btnNone = new Button("Cursor");
+        final Button btnWall = new Button("Draw Walls");
+        final Button btnErase = new Button("Erase Walls");
         btnNone.setFocusTraversable(false);
         btnWall.setFocusTraversable(false);
         btnErase.setFocusTraversable(false);
@@ -49,7 +49,7 @@ public class WallModeControl {
         btnNone.setOnAction(_ -> { onModeChange.accept("NONE"); btnNone.setStyle(ACTIVE); btnWall.setStyle(INACTIVE); btnErase.setStyle(INACTIVE); });
         btnWall.setOnAction(_ -> { onModeChange.accept("WALL"); btnWall.setStyle(ACTIVE); btnNone.setStyle(INACTIVE); btnErase.setStyle(INACTIVE); });
         btnErase.setOnAction(_ -> { onModeChange.accept("ERASE"); btnErase.setStyle(ACTIVE); btnNone.setStyle(INACTIVE); btnWall.setStyle(INACTIVE); });
-        HBox controls = new HBox(10);
+        final HBox controls = new HBox(10);
         controls.setAlignment(Pos.CENTER_LEFT);
         controls.getChildren().addAll(btnNone, btnWall, btnErase);
         box.getChildren().addAll(label, controls);

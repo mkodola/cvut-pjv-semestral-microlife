@@ -12,7 +12,7 @@ public record Coordinates(int x, int y) {
      * @param dy vertical offset
      * @return a new Coordinates at (x + dx, y + dy)
      */
-    public Coordinates add(int dx, int dy) {
+    public Coordinates add(final int dx, final int dy) {
         return new Coordinates(this.x + dx, this.y + dy);
     }
 }

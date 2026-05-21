@@ -23,7 +23,7 @@ public class ActionHandler {
      *
      * @param worldMap the grid used for all cell lookups and modifications during bot behavior
      */
-    public ActionHandler(WorldMap worldMap) {
+    public ActionHandler(final WorldMap worldMap) {
         this.worldMap = worldMap;
     }
 
@@ -32,11 +32,11 @@ public class ActionHandler {
      *
      * @param bot the bot whose genome is executed this tick
      */
-    public void executeBotBehavior(Bio bot) {
+    public void executeBotBehavior(final Bio bot) {
         int executionCycles = 0;
         while (executionCycles < 10) {
             executionCycles++;
-            int currentCommand = bot.getGenome().getCommand(bot.getInstructionPointer());
+            final int currentCommand = bot.getGenome().getCommand(bot.getInstructionPointer());
             if (currentCommand < 8) {
                 handleMove(bot, currentCommand);
                 return;
@@ -55,9 +55,9 @@ public class ActionHandler {
         bot.setHealth(bot.getHealth() - 1);
     }
 
-    private void handleMove(Bio bot, int relativeDirection) {
-        Coordinates targetPos = getTargetCoordinates(bot, relativeDirection);
-        CellType targetCell = worldMap.checkCell(targetPos);
+    private void handleMove(final Bio bot, final int relativeDirection) {
+        final Coordinates targetPos = getTargetCoordinates(bot, relativeDirection);
+        final CellType targetCell = worldMap.checkCell(targetPos);
         if (targetCell == CellType.EMPTY) {
             bot.setPosition(targetPos);
             bot.setHealth(bot.getHealth() - 1);
@@ -79,9 +79,9 @@ public class ActionHandler {
         bot.setInstructionPointer(bot.getInstructionPointer() + targetCell.ordinal() + 1);
     }
 
-    private void handleFire(Bio bot, int relativeDirection) {
-        Coordinates targetPos = getTargetCoordinates(bot, relativeDirection);
-        CellType targetCell = worldMap.checkCell(targetPos);
+    private void handleFire(final Bio bot, final int relativeDirection) {
+        final Coordinates targetPos = getTargetCoordinates(bot, relativeDirection);
+        final CellType targetCell = worldMap.checkCell(targetPos);
         if (targetCell == CellType.FOOD) {
             worldMap.setCell(targetPos, CellType.EMPTY);
             bot.setHealth(bot.getHealth() + HEALTH_PLUS);
@@ -94,23 +94,23 @@ public class ActionHandler {
         bot.setInstructionPointer(bot.getInstructionPointer() + targetCell.ordinal() + 1);
     }
 
-    private void handleLook(Bio bot, int relativeDirection) {
-        Coordinates targetPos = getTargetCoordinates(bot, relativeDirection);
-        CellType targetCell = worldMap.checkCell(targetPos);
+    private void handleLook(final Bio bot, final int relativeDirection) {
+        final Coordinates targetPos = getTargetCoordinates(bot, relativeDirection);
+        final CellType targetCell = worldMap.checkCell(targetPos);
         // Looking costs nothing but shifts IP based on what is seen, enabling perception-based branching
         bot.setInstructionPointer(bot.getInstructionPointer() + targetCell.ordinal() + 1);
     }
 
-    private void handleRotate(Bio bot, int commandValue) {
-        int newDirIndex = Math.floorMod(bot.getDirection().ordinal() + commandValue, 8);
+    private void handleRotate(final Bio bot, final int commandValue) {
+        final int newDirIndex = Math.floorMod(bot.getDirection().ordinal() + commandValue, 8);
         bot.setDirection(Direction.values()[newDirIndex]);
         bot.setInstructionPointer(bot.getInstructionPointer() + 1);
     }
 
-    private Coordinates getTargetCoordinates(Bio bot, int relativeDirection) {
+    private Coordinates getTargetCoordinates(final Bio bot, final int relativeDirection) {
         // Combine the bot's absolute facing with the instruction's relative offset
-        int absoluteDirIndex = Math.floorMod(bot.getDirection().ordinal() + relativeDirection, 8);
-        Direction targetDirection = Direction.values()[absoluteDirIndex];
+        final int absoluteDirIndex = Math.floorMod(bot.getDirection().ordinal() + relativeDirection, 8);
+        final Direction targetDirection = Direction.values()[absoluteDirIndex];
         return bot.getPosition().add(targetDirection.getDx(), targetDirection.getDy());
     }
 }
