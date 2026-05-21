@@ -90,40 +90,45 @@ public class Main extends Application {
         primaryStage.show();
     }
 
-    // Extracted game loop initialization
+    // Extracted multithreaded background simulation engine loop using ScheduledService
     private void initGameLoop(GraphicsContext gc) {
-        AnimationTimer gameLoop = new AnimationTimer() {
-            private long lastUpdate = 0;
-
+        javafx.concurrent.ScheduledService<Void> simulationService = new javafx.concurrent.ScheduledService<>() {
             @Override
-            public void handle(long now) {
-                if (speedLevel == 1) {
-                    if (now - lastUpdate >= 50_000_000) {
-                        simulationEngine.nextTick();
-                        render(gc);
-                        updatePanels();
-                        lastUpdate = now;
+            protected javafx.concurrent.Task<Void> createTask() {
+                return new javafx.concurrent.Task<>() {
+                    @Override
+                    protected Void call() {
+                        // All heavy calculations execute in the background thread
+                        if (speedLevel == 1) {
+                            simulationEngine.nextTick();
+                        } else {
+                            int steps = switch (speedLevel) {
+                                case 2 -> 10;
+                                case 3 -> 100;
+                                case 4 -> 1000;
+                                case 5 -> 10000;
+                                case 6 -> 100000;
+                                default -> 1;
+                            };
+                            for (int i = 0; i < steps; i++) {
+                                simulationEngine.nextTick();
+                            }
+                        }
+                        return null;
                     }
-                } else {
-                    // Extreme speed levels support (10k and 100k steps per frame)
-                    int steps = switch (speedLevel) {
-                        case 2 -> 10;
-                        case 3 -> 100;
-                        case 4 -> 1000;
-                        case 5 -> 10000;
-                        case 6 -> 100000;
-                        default -> 1;
-                    };
-
-                    for (int i = 0; i < steps; i++) {
-                        simulationEngine.nextTick();
-                    }
-                    render(gc);
-                    updatePanels();
-                }
+                };
             }
         };
-        gameLoop.start();
+
+        // Triggered automatically on JavaFX Application Thread when background work is done
+        simulationService.setOnSucceeded(event -> {
+            render(gc);
+            updatePanels();
+        });
+
+        // Set the background check interval (equivalent to original delay specs)
+        simulationService.setPeriod(javafx.util.Duration.millis(50));
+        simulationService.start();
     }
 
     private BorderPane buildLayout(Canvas canvas) {
