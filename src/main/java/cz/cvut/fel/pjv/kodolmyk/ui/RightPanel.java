@@ -61,7 +61,7 @@ public class RightPanel {
         VBox container = new VBox(5);
         for (int i = 0; i < 10; i++) {
             historyLabels[i] = new Label("-");
-            historyLabels[i].setFont(Font.font("Consolas", FontWeight.BOLD, 18));
+            historyLabels[i].setFont(Font.font("Arial", FontWeight.BOLD, 18));
             historyLabels[i].setTextFill(Color.web("#b8c918"));
             container.getChildren().add(historyLabels[i]);
         }
@@ -77,7 +77,7 @@ public class RightPanel {
         title.setFont(Font.font("Arial", FontWeight.BOLD, 13));
         title.setTextFill(Color.web("#999999"));
         recordValueLabel = new Label("0");
-        recordValueLabel.setFont(Font.font("Consolas", FontWeight.BOLD, 20));
+        recordValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 20));
         recordValueLabel.setTextFill(Color.web("#b8c918"));
         box.getChildren().addAll(title, recordValueLabel);
         return box;
