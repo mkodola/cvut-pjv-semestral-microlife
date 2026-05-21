@@ -10,6 +10,10 @@ import javafx.scene.paint.Color;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * Provides quick-spawn buttons that let the observer manually add food or poison to the map,
+ * or clear all resources, without waiting for the simulation's automatic replenishment.
+ */
 public class SpawnerControl {
 
     private static final Logger log = LoggerFactory.getLogger(SpawnerControl.class);
@@ -17,10 +21,20 @@ public class SpawnerControl {
 
     private final WorldMap worldMap;
 
+    /**
+     * Creates the spawner control bound to the given world map.
+     *
+     * @param worldMap the grid on which resources are spawned or cleared
+     */
     public SpawnerControl(WorldMap worldMap) {
         this.worldMap = worldMap;
     }
 
+    /**
+     * Constructs and returns the spawner VBox with all three action buttons wired to the map.
+     *
+     * @return the built VBox ready to be added to the bottom panel
+     */
     public VBox build() {
         VBox box = new VBox(5);
         box.setAlignment(Pos.CENTER_LEFT);
@@ -43,6 +57,7 @@ public class SpawnerControl {
         grid.setVgap(8);
         grid.add(btnAddFood, 0, 0);
         grid.add(btnAddPoison, 1, 0);
+        // Clear Map spans both columns so it is visually distinct from the spawn buttons
         grid.add(btnClearResources, 0, 1, 2, 1);
         box.getChildren().addAll(label, grid);
         return box;

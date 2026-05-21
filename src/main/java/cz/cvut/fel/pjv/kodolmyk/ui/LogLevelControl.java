@@ -6,8 +6,17 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
+/**
+ * Provides a ComboBox that lets the user switch the application log level at runtime
+ * between INFO, DEBUG, and OFF without restarting.
+ */
 public class LogLevelControl {
 
+    /**
+     * Constructs and returns the log level VBox, wiring the ComboBox selection to Logback.
+     *
+     * @return the built VBox containing the label and selector
+     */
     public VBox build() {
         VBox box = new VBox(5);
         box.setAlignment(Pos.CENTER_LEFT);
@@ -23,7 +32,13 @@ public class LogLevelControl {
         return box;
     }
 
+    /**
+     * Applies the selected log level to the root Logback logger context.
+     *
+     * @param level the selected level string: "INFO", "DEBUG", or "OFF"
+     */
     private void applyLevel(String level) {
+        // Cast to Logback's concrete type to access the runtime level-change API
         ch.qos.logback.classic.LoggerContext ctx =
                 (ch.qos.logback.classic.LoggerContext) org.slf4j.LoggerFactory.getILoggerFactory();
         ch.qos.logback.classic.Level logbackLevel = switch (level) {

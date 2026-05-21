@@ -8,10 +8,18 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
+/**
+ * Displays the current generation number as a large, prominently styled label.
+ */
 public class GenerationDisplay {
 
     private Label generationValueLabel;
 
+    /**
+     * Constructs the generation VBox and initializes the label reference used during updates.
+     *
+     * @return the built VBox containing the generation number label
+     */
     public VBox build() {
         VBox box = new VBox(5);
         box.setAlignment(Pos.CENTER);
@@ -24,6 +32,11 @@ public class GenerationDisplay {
         return box;
     }
 
+    /**
+     * Updates the generation label to the current generation reported by the engine.
+     *
+     * @param engine the current simulation engine
+     */
     public void update(SimulationEngine engine) {
         generationValueLabel.setText(String.valueOf(engine.getCurrentGeneration()));
     }

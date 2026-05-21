@@ -13,6 +13,10 @@ import javafx.scene.text.FontWeight;
 import java.util.List;
 import java.util.function.Supplier;
 
+/**
+ * Builds and manages the right sidebar panel showing the last 10 generation step counts,
+ * the all-time step record, and Save/Load State buttons.
+ */
 public class RightPanel {
 
     private final Canvas canvas;
@@ -22,11 +26,23 @@ public class RightPanel {
     private Label recordValueLabel;
     private int allTimeMaxRecord = 0;
 
+    /**
+     * Creates the right panel and its file handler.
+     *
+     * @param canvas used to resolve the window reference for file dialogs
+     * @param engineSupplier provides the current engine to the file handler at save/load time
+     * @param onStateLoaded callback invoked after a successful load to refresh all panels
+     */
     public RightPanel(Canvas canvas, Supplier<SimulationEngine> engineSupplier, Runnable onStateLoaded) {
         this.canvas = canvas;
         this.fileHandler = new SimulationFileHandler(engineSupplier, onStateLoaded);
     }
 
+    /**
+     * Constructs and returns the panel VBox, initializing all label references used during updates.
+     *
+     * @return the fully built VBox ready to be added to the scene
+     */
     public VBox build() {
         VBox panel = new VBox(10);
         panel.setPrefWidth(260);
@@ -83,12 +99,18 @@ public class RightPanel {
         return btn;
     }
 
+    /**
+     * Refreshes the history labels and updates the all-time record if a new high is found.
+     *
+     * @param engine the current engine used to read generation history and total steps
+     */
     public void update(SimulationEngine engine) {
         List<Integer> history = engine.getGenerationHistory();
         for (int i = 0; i < 10; i++) {
             if (i < history.size()) {
                 int value = history.get(i);
                 historyLabels[i].setText(String.valueOf(value));
+                // Track the record across all generations seen since launch
                 if (value > allTimeMaxRecord) allTimeMaxRecord = value;
             } else {
                 historyLabels[i].setText("-");
@@ -98,6 +120,10 @@ public class RightPanel {
         recordValueLabel.setText(String.valueOf(allTimeMaxRecord));
     }
 
+    /**
+     * Resets the all-time record to zero and clears the record label.
+     * Called when the simulation is fully restarted.
+     */
     public void resetRecord() {
         allTimeMaxRecord = 0;
         recordValueLabel.setText("0");

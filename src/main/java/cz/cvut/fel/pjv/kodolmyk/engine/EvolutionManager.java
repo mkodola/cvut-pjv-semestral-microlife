@@ -10,19 +10,34 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Implements natural selection and reproduction between generations.
+ */
 public class EvolutionManager {
     public static final int MAX_BIOS_COUNT = 64;
     public static final int END_BIOS_LIVE = 8;
     public static final int MUTANT_COUNT = 2;
+    // Remaining offspring slots after the refreshed parent and mutants are accounted for
     public static final int CHILDREN_PER_SURVIVOR = (MAX_BIOS_COUNT / END_BIOS_LIVE) - MUTANT_COUNT - 1;
 
     private final WorldMap worldMap;
     private final Random random = new Random();
 
+    /**
+     * Creates an EvolutionManager that uses the given map for placing new bots after each generation.
+     *
+     * @param worldMap the simulation grid used to find valid empty spawn positions
+     */
     public EvolutionManager(WorldMap worldMap) {
         this.worldMap = worldMap;
     }
 
+    /**
+     * Produces the next generation of bots from the survivors of the current generation.
+     *
+     * @param currentBots the full bot list from the just-ended generation
+     * @return the new generation ready to simulate, or an empty list on extinction
+     */
     public List<Bio> breedNextGeneration(List<Bio> currentBots) {
         List<Bio> survivors = currentBots.stream()
                 .filter(b -> b.getHealth() > 0)
@@ -33,6 +48,8 @@ public class EvolutionManager {
         if (survivors.isEmpty()) return nextGenerationBots;
 
         for (Bio parent : survivors) {
+            // Bio.survivalCount is final, so we use an anonymous subclass to increment it
+            // without modifying the original parent object
             Bio upgradedParent = new Bio(parent.getPosition()) {
                 @Override public int getSurvivalCount() { return parent.getSurvivalCount() + 1; }
                 @Override public Genome getGenome() { return parent.getGenome(); }
@@ -50,6 +67,7 @@ public class EvolutionManager {
             }
         }
 
+        // Scatter every new bot to a random empty cell so starting position confers no advantage
         List<Bio> finalizedBots = new ArrayList<>();
         for (Bio newBot : nextGenerationBots) {
             boolean placed = false;

@@ -11,6 +11,9 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.util.function.Supplier;
 
+/**
+ * Handles JSON save and load operations for the simulation state.
+ */
 public class SimulationFileHandler {
 
     private static final Logger log = LoggerFactory.getLogger(SimulationFileHandler.class);
@@ -19,11 +22,21 @@ public class SimulationFileHandler {
     private final Runnable onStateLoaded;
     private final ObjectMapper mapper = new ObjectMapper();
 
+    /**
+     * Creates a file handler that reads the active engine on demand.
+     *
+     * @param engineSupplier provides the current engine instance at call time
+     * @param onStateLoaded callback invoked after a successful load to refresh the UI
+     */
     public SimulationFileHandler(Supplier<SimulationEngine> engineSupplier, Runnable onStateLoaded) {
         this.engineSupplier = engineSupplier;
         this.onStateLoaded = onStateLoaded;
     }
 
+    /**
+     * Opens a save dialog and writes the current simulation state to a JSON file.
+     * @param window the owner window used to position the dialog
+     */
     public void saveToFile(Window window) {
         FileChooser fc = new FileChooser();
         fc.setTitle("Save Simulation State");
@@ -41,6 +54,10 @@ public class SimulationFileHandler {
         }
     }
 
+    /**
+     * Opens a load dialog and restores the simulation state from a chosen JSON file.
+     * @param window the owner window used to position the dialog
+     */
     public void loadFromFile(Window window) {
         FileChooser fc = new FileChooser();
         fc.setTitle("Load Simulation State");

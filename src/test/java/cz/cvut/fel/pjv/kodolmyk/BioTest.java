@@ -5,14 +5,25 @@ import cz.cvut.fel.pjv.kodolmyk.world.Coordinates;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests for verifying survival count inheritance, mutation flags,
+ * instruction pointer boundaries, and health capping behavior.
+ */
 public class BioTest {
 
+    /**
+     * Verifies that a first-generation bot starts with a survival count of zero,
+     * since it has not yet survived any generation.
+     */
     @Test
     public void testFirstGenerationSurvivalCountZero() {
         Bio bot = new Bio(new Coordinates(10, 10));
         assertEquals(0, bot.getSurvivalCount(), "Initial survival count must be 0");
     }
 
+    /**
+     * Verifies that a cloned bot inherits its parent's survival count and is not marked as mutated.
+     */
     @Test
     public void testCloneInheritsSurvivalCount() {
         Coordinates pos = new Coordinates(10, 10);
@@ -22,6 +33,10 @@ public class BioTest {
         assertFalse(clone.isMutated(), "Clone must not be marked as mutated");
     }
 
+    /**
+     * Verifies that a mutant bot resets its survival count to zero regardless of the parent's count,
+     * and is correctly flagged as mutated.
+     */
     @Test
     public void testMutantResetsSurvivalCount() {
         Coordinates pos = new Coordinates(10, 10);
@@ -31,6 +46,10 @@ public class BioTest {
         assertTrue(mutant.isMutated(), "Mutant must be marked as mutated");
     }
 
+    /**
+     * Verifies that the instruction pointer can be set to extreme valid values (0 and 63)
+     * and is read back correctly without any side effects.
+     */
     @Test
     public void testInstructionPointerBoundary() {
         Bio bot = new Bio(new Coordinates(10, 10));
@@ -40,6 +59,10 @@ public class BioTest {
         assertEquals(0, bot.getInstructionPointer());
     }
 
+    /**
+     * Verifies that setting health is silently capped at the maximum,
+     * preventing bots from exceeding the defined health ceiling.
+     */
     @Test
     public void testHealthCapsAtMax() {
         Bio bot = new Bio(new Coordinates(10, 10));

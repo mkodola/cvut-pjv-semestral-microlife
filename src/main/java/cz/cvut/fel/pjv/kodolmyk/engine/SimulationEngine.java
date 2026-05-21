@@ -11,6 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Core simulation loop controller.
+ */
 public class SimulationEngine {
     private static final Logger log = LoggerFactory.getLogger(SimulationEngine.class);
 
@@ -24,6 +27,11 @@ public class SimulationEngine {
     private final List<Integer> generationHistory = new ArrayList<>();
     private List<Bio> lastSurvivors = new ArrayList<>();
 
+    /**
+     * Initializes the engine and spawns the first generation of bots on the given world map.
+     *
+     * @param worldMap the grid used throughout the entire simulation lifetime
+     */
     public SimulationEngine(WorldMap worldMap) {
         this.worldMap = worldMap;
         this.actionHandler = new ActionHandler(worldMap);
@@ -37,6 +45,7 @@ public class SimulationEngine {
 
     private void initializeFirstGeneration() {
         bots.clear();
+        // Retry random positions until enough bots are placed on empty cells
         while (bots.size() < EvolutionManager.MAX_BIOS_COUNT) {
             int x = random.nextInt(worldMap.getWidth());
             int y = random.nextInt(worldMap.getHeight());
@@ -47,6 +56,9 @@ public class SimulationEngine {
         }
     }
 
+    /**
+     * Advances the simulation by one tick.
+     */
     public void nextTick() {
         long aliveCount = bots.stream().filter(b -> b.getHealth() > 0).count();
         if (aliveCount <= EvolutionManager.END_BIOS_LIVE) {
@@ -56,6 +68,7 @@ public class SimulationEngine {
         for (Bio bot : bots) {
             if (bot.getHealth() > 0) {
                 actionHandler.executeBotBehavior(bot);
+                // Check after each individual bot so we stop as soon as the threshold is reached
                 long currentAlive = bots.stream().filter(b -> b.getHealth() > 0).count();
                 if (currentAlive <= EvolutionManager.END_BIOS_LIVE) {
                     triggerEvolution();
@@ -70,6 +83,8 @@ public class SimulationEngine {
         List<Bio> survivors = bots.stream().filter(b -> b.getHealth() > 0).toList();
         this.lastSurvivors = new ArrayList<>(survivors);
         log.info("Generation {} completed.", currentGeneration);
+
+        // Record totalSteps before resetting so history reflects this generation's duration
         generationHistory.add(0, totalSteps);
         if (generationHistory.size() > 10) generationHistory.remove(10);
 
@@ -90,15 +105,26 @@ public class SimulationEngine {
         totalSteps = 0;
     }
 
+    /**
+     * Creates a serializable snapshot of the current simulation state for saving to disk.
+     *
+     * @return a SimulationSnapshot capturing all bots, grid cells, and counters
+     */
     public SimulationSnapshot createSnapshot() {
         return SimulationPersistence.createSnapshot(bots, worldMap, currentGeneration, totalSteps);
     }
 
+    /**
+     * Restores the simulation state from a previously saved snapshot.
+     *
+     * @param snapshot the snapshot to load
+     */
     public void loadSnapshot(SimulationSnapshot snapshot) {
         this.currentGeneration = snapshot.getCurrentGeneration();
         this.totalSteps = snapshot.getTotalSteps();
         this.generationHistory.clear();
 
+        // Wipe the entire grid first, then restore only the cells stored in the snapshot
         worldMap.clearResources();
         for (int x = 0; x < worldMap.getWidth(); x++) {
             for (int y = 0; y < worldMap.getHeight(); y++) {

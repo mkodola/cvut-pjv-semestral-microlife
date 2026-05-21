@@ -8,15 +8,30 @@ import cz.cvut.fel.pjv.kodolmyk.world.WorldMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * Executes genome-driven behavior for individual bots each simulation tick.
+ * Instruction ranges determine the action type:
+ * 0-7 = move, 8-15 = grab/transform, 16-23 = look, 24-31 = rotate, 32-63 = unconditional jump.
+ */
 public class ActionHandler {
     public static final int HEALTH_PLUS = 10;
     private static final Logger log = LoggerFactory.getLogger(ActionHandler.class);
     private final WorldMap worldMap;
 
+    /**
+     * Creates an ActionHandler bound to the given world map.
+     *
+     * @param worldMap the grid used for all cell lookups and modifications during bot behavior
+     */
     public ActionHandler(WorldMap worldMap) {
         this.worldMap = worldMap;
     }
 
+    /**
+     * Runs one behavioral step for the given bot by reading and executing its genome instructions.
+     *
+     * @param bot the bot whose genome is executed this tick
+     */
     public void executeBotBehavior(Bio bot) {
         int executionCycles = 0;
         while (executionCycles < 10) {
@@ -33,6 +48,7 @@ public class ActionHandler {
             } else if (currentCommand < 32) {
                 handleRotate(bot, currentCommand - 24);
             } else {
+                // Jump: advance IP by the command value itself to allow long-range genome branching
                 bot.setInstructionPointer(bot.getInstructionPointer() + currentCommand);
             }
         }
@@ -49,15 +65,17 @@ public class ActionHandler {
             worldMap.setCell(targetPos, CellType.EMPTY);
             bot.setPosition(targetPos);
             bot.setHealth(bot.getHealth() + HEALTH_PLUS);
-            worldMap.spawnFood();
+            worldMap.spawnFood(); // replenish so food density stays roughly constant over time
         } else if (targetCell == CellType.POISON) {
             log.debug("Bot at {} died due to consuming poison.", bot.getPosition());
             bot.setHealth(0);
+            // Leave poison at the current cell to mark the death site and block the space
             worldMap.setCell(bot.getPosition(), CellType.POISON);
             return;
         } else {
             bot.setHealth(bot.getHealth() - 1);
         }
+        // Advance IP by cell ordinal + 1 so bots can evolve different reactions per cell type
         bot.setInstructionPointer(bot.getInstructionPointer() + targetCell.ordinal() + 1);
     }
 
@@ -69,6 +87,7 @@ public class ActionHandler {
             bot.setHealth(bot.getHealth() + HEALTH_PLUS);
             worldMap.spawnFood();
         } else if (targetCell == CellType.POISON) {
+            // Transmute poison into food — an advanced survival strategy bots can evolve
             worldMap.setCell(targetPos, CellType.FOOD);
         }
         bot.setHealth(bot.getHealth() - 1);
@@ -78,6 +97,7 @@ public class ActionHandler {
     private void handleLook(Bio bot, int relativeDirection) {
         Coordinates targetPos = getTargetCoordinates(bot, relativeDirection);
         CellType targetCell = worldMap.checkCell(targetPos);
+        // Looking costs nothing but shifts IP based on what is seen, enabling perception-based branching
         bot.setInstructionPointer(bot.getInstructionPointer() + targetCell.ordinal() + 1);
     }
 
@@ -88,6 +108,7 @@ public class ActionHandler {
     }
 
     private Coordinates getTargetCoordinates(Bio bot, int relativeDirection) {
+        // Combine the bot's absolute facing with the instruction's relative offset
         int absoluteDirIndex = Math.floorMod(bot.getDirection().ordinal() + relativeDirection, 8);
         Direction targetDirection = Direction.values()[absoluteDirIndex];
         return bot.getPosition().add(targetDirection.getDx(), targetDirection.getDy());

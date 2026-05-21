@@ -4,13 +4,23 @@ import cz.cvut.fel.pjv.kodolmyk.entity.Direction;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests for verifying the completeness and validity of the direction enum.
+ */
 public class DirectionTest {
 
+    /**
+     * Verifies that the Direction enum contains exactly 8 values, covering all compass directions
+     * used by the movement and rotation instruction logic.
+     */
     @Test
     public void testAllDirectionsCoverage() {
         assertEquals(8, Direction.values().length, "Direction enum must contain exactly 8 vectors");
     }
 
+    /**
+     * Verifies that every Direction constant is non-null to ensure the enum is fully initialized.
+     */
     @Test
     public void testDirectionsAreNotNull() {
         for (Direction dir : Direction.values()) {
@@ -18,6 +28,10 @@ public class DirectionTest {
         }
     }
 
+    /**
+     * Verifies that all direction ordinals fall within the range [0, 7],
+     * which is required for correct modulo arithmetic in rotation and movement calculations.
+     */
     @Test
     public void testDirectionOrdinalBounds() {
         for (Direction dir : Direction.values()) {

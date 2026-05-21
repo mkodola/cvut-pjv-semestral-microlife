@@ -4,8 +4,15 @@ import cz.cvut.fel.pjv.kodolmyk.entity.Genome;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Unit tests for {@link Genome} verifying initialization, cloning, address wrapping, and mutation behavior.
+ */
 public class GenomeTest {
 
+    /**
+     * Verifies that a freshly created genome has exactly 64 accessible slots,
+     * each containing a valid instruction value in the range [0, 63].
+     */
     @Test
     public void testGenomeInitializationLength() {
         Genome genome = new Genome();
@@ -15,6 +22,10 @@ public class GenomeTest {
         }
     }
 
+    /**
+     * Verifies that two independently constructed genomes are not fully identical,
+     * confirming that initialization uses random values rather than a fixed pattern.
+     */
     @Test
     public void testGenomeConstructorCreatesRandomInstructions() {
         Genome genome1 = new Genome();
@@ -26,6 +37,10 @@ public class GenomeTest {
         assertTrue(identicalCount < Genome.MIND_SIZE, "Two random genomes should have different instructions");
     }
 
+    /**
+     * Verifies that {@code getCommand} applies cyclic modulo wrapping so that
+     * address 64 maps to slot 0, and address -1 maps to the last slot (63).
+     */
     @Test
     public void testGetCommandModuloProtection() {
         Genome genome = new Genome();
@@ -33,12 +48,20 @@ public class GenomeTest {
         assertEquals(genome.getCommand(63), genome.getCommand(-1), "Address -1 should cycle back to address 63");
     }
 
+    /**
+     * Verifies that very large addresses are handled safely by the modulo wrap-around,
+     * returning the same value as the equivalent address within bounds.
+     */
     @Test
     public void testGetCommandWithLargeAddresses() {
         Genome genome = new Genome();
         assertEquals(genome.getCommand(0), genome.getCommand(640000), "Extreme multiple numbers must cycle back safely");
     }
 
+    /**
+     * Verifies that the copy constructor produces a genome with every instruction
+     * identical to the parent's, confirming a deep copy rather than a reference share.
+     */
     @Test
     public void testGenomeCloningIsIdentical() {
         Genome parent = new Genome();
@@ -48,6 +71,10 @@ public class GenomeTest {
         }
     }
 
+    /**
+     * Verifies that {@code mutate} changes between 1 and 3 instructions,
+     * staying within the defined mutation bounds while guaranteeing at least one change.
+     */
     @Test
     public void testMutateChangesInstructions() {
         Genome genome = new Genome();

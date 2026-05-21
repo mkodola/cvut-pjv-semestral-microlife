@@ -8,11 +8,19 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
+/**
+ * Displays the current simulation step count and active speed level as live-updating labels.
+ */
 public class StatsDisplay {
 
     private Label stepsValueLabel;
     private Label speedValueLabel;
 
+    /**
+     * Constructs the stats VBox and initializes the label references used during updates.
+     *
+     * @return the built VBox containing step count and speed labels
+     */
     public VBox build() {
         VBox box = new VBox(8);
         box.setAlignment(Pos.CENTER_LEFT);
@@ -30,8 +38,15 @@ public class StatsDisplay {
         return box;
     }
 
+    /**
+     * Updates the step count and speed labels to reflect the current simulation state.
+     *
+     * @param engine the current engine used to read the total step count
+     * @param speedLevel the active speed level (0 = paused, 1-5 = increasing multipliers)
+     */
     public void update(SimulationEngine engine, int speedLevel) {
         stepsValueLabel.setText(String.valueOf(engine.getTotalSteps()));
+        // Map integer speed levels to human-readable strings shown in the UI
         speedValueLabel.setText(switch (speedLevel) {
             case 0 -> "PAUSED (Freeze)";
             case 1 -> "1x (Real-time)";

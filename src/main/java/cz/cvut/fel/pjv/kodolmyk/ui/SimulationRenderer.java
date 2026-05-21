@@ -12,16 +12,32 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 
+/**
+ * Handles all JavaFX canvas rendering for the simulation.
+ * Draws the grid cells and living bots on every frame produced by the game loop.
+ */
 public class SimulationRenderer {
 
     private final WorldMap worldMap;
     private final int cellSize;
 
+    /**
+     * Creates a renderer for the given world map using the specified cell pixel size.
+     *
+     * @param worldMap the grid whose cells are drawn each frame
+     * @param cellSize the pixel width and height of each grid cell
+     */
     public SimulationRenderer(WorldMap worldMap, int cellSize) {
         this.worldMap = worldMap;
         this.cellSize = cellSize;
     }
 
+    /**
+     * Draws a complete frame: first the grid cells, then living bots on top.
+     *
+     * @param gc the graphics context to paint into
+     * @param engine the engine providing the current bot list
+     */
     public void render(GraphicsContext gc, SimulationEngine engine) {
         for (int x = 0; x < worldMap.getWidth(); x++) {
             for (int y = 0; y < worldMap.getHeight(); y++) {
@@ -36,6 +52,7 @@ public class SimulationRenderer {
                     gc.setFill(Color.BLACK);
                 }
                 gc.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+                // Subtle grid lines to make individual cells visible without distracting from bots
                 gc.setStroke(Color.web("#2A2A2A"));
                 gc.setLineWidth(0.5);
                 gc.strokeRect(x * cellSize, y * cellSize, cellSize, cellSize);
@@ -52,6 +69,7 @@ public class SimulationRenderer {
                 int x = pos.x();
                 int y = pos.y();
                 gc.setFill(bio.getColor());
+                // Inset by 1px so the bot square doesn't overlap the grid line
                 gc.fillRect(x * cellSize + 1, y * cellSize + 1, cellSize - 2, cellSize - 2);
                 gc.setFill(Color.WHITE);
                 gc.fillText(String.valueOf(bio.getHealth()),

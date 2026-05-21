@@ -11,6 +11,9 @@ import javafx.scene.text.FontWeight;
 
 import java.util.List;
 
+/**
+ * Displays a row of up to 8 colored boxes representing the survivors of the last completed generation.
+ */
 public class SurvivorsDisplay {
 
     private static final String EMPTY_STYLE =
@@ -22,6 +25,11 @@ public class SurvivorsDisplay {
     private final Label[] healthLabels = new Label[8];
     private final Label[] genLabels = new Label[8];
 
+    /**
+     * Constructs the survivors wrapper and initializes all box and label references.
+     *
+     * @return the built VBox containing the title and the row of 8 survivor boxes
+     */
     public VBox build() {
         VBox wrapper = new VBox(8);
         wrapper.setAlignment(Pos.CENTER);
@@ -47,12 +55,19 @@ public class SurvivorsDisplay {
         return wrapper;
     }
 
+    /**
+     * Refreshes all 8 boxes to reflect the given survivor list.
+     * Filled slots show health, survival count, and the bot's color; empty slots revert to the default style.
+     *
+     * @param survivors the list of surviving bots from the last completed generation
+     */
     public void update(List<Bio> survivors) {
         for (int i = 0; i < 8; i++) {
             if (i < survivors.size()) {
                 Bio bot = survivors.get(i);
                 healthLabels[i].setText(String.valueOf(bot.getHealth()));
                 genLabels[i].setText(String.valueOf(bot.getSurvivalCount()));
+                // Convert JavaFX Color float components to a CSS hex string for the inline style
                 Color c = bot.getColor();
                 String hex = String.format("#%02X%02X%02X",
                         (int)(c.getRed()*255), (int)(c.getGreen()*255), (int)(c.getBlue()*255));

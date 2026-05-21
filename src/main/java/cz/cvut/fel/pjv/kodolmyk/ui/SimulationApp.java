@@ -13,6 +13,9 @@ import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * JavaFX Application class that wires together the canvas, game loop, UI panels, and input handling.
+ */
 public class SimulationApp extends Application {
 
     private static final Logger log = LoggerFactory.getLogger(SimulationApp.class);
@@ -26,6 +29,12 @@ public class SimulationApp extends Application {
     private UiController uiController;
     private SimulationRenderer renderer;
 
+    /**
+     * JavaFX entry point. Builds the scene, sets up the canvas and input handlers,
+     * starts the game loop, and displays the primary stage.
+     *
+     * @param primaryStage the top-level window provided by the JavaFX runtime
+     */
     @Override
     public void start(Stage primaryStage) {
         int canvasWidth = GRID_WIDTH * CELL_SIZE;
@@ -40,11 +49,13 @@ public class SimulationApp extends Application {
         Canvas canvas = new Canvas(canvasWidth, canvasHeight);
         GraphicsContext gc = canvas.getGraphicsContext2D();
 
+        // Wall drawing handler shared between press and drag so lines are drawn continuously
         javafx.event.EventHandler<javafx.scene.input.MouseEvent> handleWallDrawing = event -> {
             String mode = uiController.getMouseMode();
             if ("NONE".equals(mode)) return;
             int cellX = (int) (event.getX() / CELL_SIZE);
             int cellY = (int) (event.getY() / CELL_SIZE);
+            // Ignore clicks on the outer border cells to prevent erasing permanent boundary walls
             if (cellX <= 0 || cellX >= GRID_WIDTH - 1 || cellY <= 0 || cellY >= GRID_HEIGHT - 1) return;
             Coordinates targetPos = new Coordinates(cellX, cellY);
             if ("WALL".equals(mode)) {
@@ -62,6 +73,7 @@ public class SimulationApp extends Application {
         BorderPane root = uiController.buildLayout(canvas);
         Scene scene = new Scene(root, canvasWidth + RIGHT_PANEL_WIDTH, canvasHeight + BOTTOM_PANEL_HEIGHT);
 
+        // Use an EventFilter on the scene so speed keys fire regardless of which node has focus
         scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode() == javafx.scene.input.KeyCode.UP) {
                 uiController.incrementSpeed();
@@ -87,6 +99,11 @@ public class SimulationApp extends Application {
         primaryStage.show();
     }
 
+    /**
+     * Starts the repeating scheduled service that drives the simulation.
+     *
+     * @param gc the graphics context used to paint the canvas after each tick batch
+     */
     private void initGameLoop(GraphicsContext gc) {
         javafx.concurrent.ScheduledService<Void> simulationService = new javafx.concurrent.ScheduledService<>() {
             @Override
@@ -97,6 +114,7 @@ public class SimulationApp extends Application {
                         int level = uiController.getSpeedLevel();
                         if (level == 0) return null;
                         SimulationEngine engine = uiController.getSimulationEngine();
+                        // Higher speed levels batch multiple ticks per service interval
                         int steps = switch (level) {
                             case 2 -> 10;
                             case 3 -> 100;

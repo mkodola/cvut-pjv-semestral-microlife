@@ -7,6 +7,10 @@ import javafx.scene.layout.BorderPane;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+/**
+ * Central UI orchestrator that owns shared UI state and coordinates between the simulation engine
+ * and the display panels. Manages speed level, mouse mode, and the active engine reference.
+ */
 public class UiController {
 
     private static final Logger log = LoggerFactory.getLogger(UiController.class);
@@ -19,6 +23,12 @@ public class UiController {
     private RightPanel rightPanel;
     private BottomPanel bottomPanel;
 
+    /**
+     * Creates a UiController bound to the given world map and initial simulation engine.
+     *
+     * @param worldMap the shared grid used by the simulation and UI controls
+     * @param simulationEngine the initial engine instance; may be replaced on restart
+     */
     public UiController(WorldMap worldMap, SimulationEngine simulationEngine) {
         this.worldMap = worldMap;
         this.simulationEngine = simulationEngine;
@@ -27,9 +37,18 @@ public class UiController {
     public SimulationEngine getSimulationEngine() { return simulationEngine; }
     public String getMouseMode() { return mouseMode; }
     public int getSpeedLevel() { return speedLevel; }
+
+    /** Increases simulation speed by one level, up to the maximum of 5. */
     public void incrementSpeed() { if (speedLevel < 5) speedLevel++; }
+
+    /** Decreases simulation speed by one level, down to 0 (paused). */
     public void decrementSpeed() { if (speedLevel > 0) speedLevel--; }
 
+    /**
+     * Assembles the full window layout by creating both panels and placing them in a BorderPane.
+     * @param canvas the rendering canvas placed at the center of the layout
+     * @return the root BorderPane ready to be set as the scene root
+     */
     public BorderPane buildLayout(Canvas canvas) {
         rightPanel = new RightPanel(canvas, this::getSimulationEngine, this::updatePanels);
         bottomPanel = new BottomPanel(worldMap, mode -> mouseMode = mode, this::restart);
@@ -42,6 +61,9 @@ public class UiController {
         return root;
     }
 
+    /**
+     * Pushes the current engine state to all display panels so labels and boxes are refreshed.
+     */
     public void updatePanels() {
         rightPanel.update(simulationEngine);
         bottomPanel.update(simulationEngine, speedLevel);
@@ -53,6 +75,7 @@ public class UiController {
         worldMap.clearResources();
         for (int i = 0; i < 60; i++) worldMap.spawnFood();
         for (int i = 0; i < 60; i++) worldMap.spawnPoison();
+        // Replace the engine instance; the game loop reads it via getSimulationEngine() each tick
         simulationEngine = new SimulationEngine(worldMap);
         rightPanel.resetRecord();
         log.info("Full reset complete. Generation 1 initialized.");

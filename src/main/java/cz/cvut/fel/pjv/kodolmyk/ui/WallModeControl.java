@@ -9,6 +9,9 @@ import javafx.scene.paint.Color;
 
 import java.util.function.Consumer;
 
+/**
+ * Provides three toggle buttons — Cursor, Draw Walls, and Erase Walls
+ */
 public class WallModeControl {
 
     private static final String INACTIVE = "-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333;";
@@ -16,10 +19,18 @@ public class WallModeControl {
 
     private final Consumer<String> onModeChange;
 
+    /**
+     * Creates the wall mode control with the given mode-change callback.
+     * @param onModeChange callback invoked with the new mode string ("NONE", "WALL", or "ERASE")
+     *                     when the user clicks a button
+     */
     public WallModeControl(Consumer<String> onModeChange) {
         this.onModeChange = onModeChange;
     }
 
+    /**
+     * Constructs and returns the wall mode VBox with all three toggle buttons wired up.
+     */
     public VBox build() {
         VBox box = new VBox(5);
         box.setAlignment(Pos.CENTER_LEFT);
@@ -34,6 +45,7 @@ public class WallModeControl {
         btnNone.setStyle(ACTIVE);
         btnWall.setStyle(INACTIVE);
         btnErase.setStyle(INACTIVE);
+        // Each button highlights itself and dims the others to show the current active mode
         btnNone.setOnAction(_ -> { onModeChange.accept("NONE"); btnNone.setStyle(ACTIVE); btnWall.setStyle(INACTIVE); btnErase.setStyle(INACTIVE); });
         btnWall.setOnAction(_ -> { onModeChange.accept("WALL"); btnWall.setStyle(ACTIVE); btnNone.setStyle(INACTIVE); btnErase.setStyle(INACTIVE); });
         btnErase.setOnAction(_ -> { onModeChange.accept("ERASE"); btnErase.setStyle(ACTIVE); btnNone.setStyle(INACTIVE); btnWall.setStyle(INACTIVE); });

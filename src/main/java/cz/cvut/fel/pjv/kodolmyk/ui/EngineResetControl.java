@@ -6,14 +6,27 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 
+/**
+ * Provides the Restart button that triggers a full simulation reset back to Generation 1.
+ */
 public class EngineResetControl {
 
     private final Runnable onRestart;
 
+    /**
+     * Creates the reset control with the given restart callback.
+     *
+     * @param onRestart the action executed when the user clicks the Restart button
+     */
     public EngineResetControl(Runnable onRestart) {
         this.onRestart = onRestart;
     }
 
+    /**
+     * Constructs and returns the reset VBox containing the labeled Restart button.
+     *
+     * @return the built VBox ready to be added to the bottom panel
+     */
     public VBox build() {
         VBox box = new VBox(5);
         box.setAlignment(Pos.CENTER_LEFT);

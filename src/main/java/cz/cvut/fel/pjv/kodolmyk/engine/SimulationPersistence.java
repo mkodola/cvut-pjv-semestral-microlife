@@ -9,10 +9,23 @@ import cz.cvut.fel.pjv.kodolmyk.world.WorldMap;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Utility class that converts between live simulation objects and serializable snapshot structures.
+ * All methods are static; this class is not meant to be instantiated.
+ */
 public class SimulationPersistence {
 
     private SimulationPersistence() {}
 
+    /**
+     * Builds from the current simulation state.
+     *
+     * @param bots the active bot list to serialize
+     * @param worldMap the grid scanned for non-empty cells
+     * @param generation the current generation number
+     * @param totalSteps the step count within the current generation
+     * @return a fully populated snapshot ready for JSON serialization
+     */
     public static SimulationSnapshot createSnapshot(List<Bio> bots, WorldMap worldMap, int generation, int totalSteps) {
         List<SimulationSnapshot.BotData> botDataList = bots.stream()
                 .map(SimulationSnapshot.BotData::new)
@@ -22,6 +35,7 @@ public class SimulationPersistence {
         for (int x = 0; x < worldMap.getWidth(); x++) {
             for (int y = 0; y < worldMap.getHeight(); y++) {
                 CellType type = worldMap.checkCell(new Coordinates(x, y));
+                // Skip empty cells — they are the default and do not need to be stored
                 if (type != CellType.EMPTY) {
                     cellDataList.add(new SimulationSnapshot.CellData(x, y, type));
                 }
@@ -30,6 +44,12 @@ public class SimulationPersistence {
         return new SimulationSnapshot(generation, totalSteps, worldMap.getWidth(), worldMap.getHeight(), botDataList, cellDataList);
     }
 
+    /**
+     * Reconstructs a list of live objects from serialized bot data.
+     *
+     * @param botDataList the list of serialized bot records from a snapshot
+     * @return a list of fully restored Bio instances with all state applied
+     */
     public static List<Bio> deserializeBots(List<SimulationSnapshot.BotData> botDataList) {
         List<Bio> bots = new ArrayList<>();
         for (SimulationSnapshot.BotData src : botDataList) {
@@ -47,9 +67,12 @@ public class SimulationPersistence {
             }
 
             final int savedSurvivalCount = src.getSurvivalCount();
+            // Override getSurvivalCount() in an anonymous subclass to restore the saved value
+            // since Bio.survivalCount is final and cannot be written after construction
             Bio finalizedBot = new Bio(bot.getPosition(), bot, false) {
                 @Override public int getSurvivalCount() { return savedSurvivalCount; }
             };
+            // Copy all mutable state from the temporary bot into the finalized instance
             for (int i = 0; i < Genome.MIND_SIZE; i++) {
                 finalizedBot.getGenome().setCommand(i, bot.getGenome().getCommand(i));
             }
