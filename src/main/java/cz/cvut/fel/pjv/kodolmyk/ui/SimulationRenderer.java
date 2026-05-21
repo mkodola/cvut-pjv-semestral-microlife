@@ -18,6 +18,9 @@ import javafx.scene.text.TextAlignment;
  */
 public class SimulationRenderer {
 
+    private static final double GRID_LINE_WIDTH = 0.5;
+    private static final int BOT_HEALTH_FONT_SIZE = 11;
+
     private final WorldMap worldMap;
     private final int cellSize;
 
@@ -54,12 +57,12 @@ public class SimulationRenderer {
                 gc.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
                 // Subtle grid lines to make individual cells visible without distracting from bots
                 gc.setStroke(Color.web("#2A2A2A"));
-                gc.setLineWidth(0.5);
+                gc.setLineWidth(GRID_LINE_WIDTH);
                 gc.strokeRect(x * cellSize, y * cellSize, cellSize, cellSize);
             }
         }
 
-        gc.setFont(Font.font("Arial", FontWeight.BOLD, 11));
+        gc.setFont(Font.font("Arial", FontWeight.BOLD, BOT_HEALTH_FONT_SIZE));
         gc.setTextAlign(TextAlignment.CENTER);
         gc.setTextBaseline(VPos.CENTER);
 

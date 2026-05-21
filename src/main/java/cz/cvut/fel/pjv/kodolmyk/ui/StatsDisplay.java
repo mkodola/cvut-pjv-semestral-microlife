@@ -13,6 +13,9 @@ import javafx.scene.text.FontWeight;
  */
 public class StatsDisplay {
 
+    private static final int STEP_FONT_SIZE = 20;
+    private static final int SPEED_FONT_SIZE = 14;
+
     private Label stepsValueLabel;
     private Label speedValueLabel;
 
@@ -27,12 +30,12 @@ public class StatsDisplay {
         final Label stepsLabel = new Label("CURRENT STEP:");
         stepsLabel.setTextFill(Color.GRAY);
         stepsValueLabel = new Label("0");
-        stepsValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+        stepsValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, STEP_FONT_SIZE));
         stepsValueLabel.setTextFill(Color.WHITE);
         final Label speedLabel = new Label("SPEED (arrows UP/DOWN):");
         speedLabel.setTextFill(Color.GRAY);
         speedValueLabel = new Label("1x");
-        speedValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 14));
+        speedValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, SPEED_FONT_SIZE));
         speedValueLabel.setTextFill(Color.web("b8c918"));
         box.getChildren().addAll(stepsLabel, stepsValueLabel, speedLabel, speedValueLabel);
         return box;

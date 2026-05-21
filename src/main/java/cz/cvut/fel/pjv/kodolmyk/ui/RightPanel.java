@@ -31,6 +31,12 @@ public class RightPanel {
     private static final String FILE_BTN_STYLE =
             "-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333; -fx-font-weight: bold;";
 
+    private static final int HISTORY_SIZE = 10;
+    private static final int PANEL_WIDTH = 260;
+    private static final int SECTION_TITLE_FONT_SIZE = 13;
+    private static final int HISTORY_LABEL_FONT_SIZE = 18;
+    private static final int RECORD_FONT_SIZE = 20;
+
     /**
      * Creates the right panel and its file handler.
      *
@@ -50,7 +56,7 @@ public class RightPanel {
      */
     public VBox build() {
         final VBox panel = new VBox(10);
-        panel.setPrefWidth(260);
+        panel.setPrefWidth(PANEL_WIDTH);
         panel.setPadding(new Insets(15));
         panel.setStyle(PANEL_STYLE);
         panel.getChildren().add(buildHistorySection());
@@ -61,12 +67,12 @@ public class RightPanel {
 
     private VBox buildHistorySection() {
         final Label title = new Label("LATEST ITERATIONS:");
-        title.setFont(Font.font("Arial", FontWeight.BOLD, 13));
+        title.setFont(Font.font("Arial", FontWeight.BOLD, SECTION_TITLE_FONT_SIZE));
         title.setTextFill(Color.web("#999999"));
         final VBox container = new VBox(5);
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < HISTORY_SIZE; i++) {
             historyLabels[i] = new Label("-");
-            historyLabels[i].setFont(Font.font("Arial", FontWeight.BOLD, 18));
+            historyLabels[i].setFont(Font.font("Arial", FontWeight.BOLD, HISTORY_LABEL_FONT_SIZE));
             historyLabels[i].setTextFill(Color.web("#b8c918"));
             container.getChildren().add(historyLabels[i]);
         }
@@ -79,10 +85,10 @@ public class RightPanel {
         final VBox box = new VBox(5);
         box.setPadding(new Insets(20, 0, 0, 0));
         final Label title = new Label("ALL-TIME RECORD:");
-        title.setFont(Font.font("Arial", FontWeight.BOLD, 13));
+        title.setFont(Font.font("Arial", FontWeight.BOLD, SECTION_TITLE_FONT_SIZE));
         title.setTextFill(Color.web("#999999"));
         recordValueLabel = new Label("0");
-        recordValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 20));
+        recordValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, RECORD_FONT_SIZE));
         recordValueLabel.setTextFill(Color.web("#b8c918"));
         box.getChildren().addAll(title, recordValueLabel);
         return box;
@@ -111,7 +117,7 @@ public class RightPanel {
      */
     public void update(final SimulationEngine engine) {
         final List<Integer> history = engine.getGenerationHistory();
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < HISTORY_SIZE; i++) {
             if (i < history.size()) {
                 final int value = history.get(i);
                 historyLabels[i].setText(String.valueOf(value));

@@ -27,6 +27,9 @@ public class SimulationEngine {
     private final List<Integer> generationHistory = new ArrayList<>();
     private List<Bio> lastSurvivors = new ArrayList<>();
 
+    private static final int RESOURCE_SPAWN_COUNT = 60;
+    private static final int MAX_GENERATION_HISTORY = 10;
+
     /**
      * Initializes the engine and spawns the first generation of bots on the given world map.
      *
@@ -86,12 +89,12 @@ public class SimulationEngine {
 
         // Record totalSteps before resetting so history reflects this generation's duration
         generationHistory.add(0, totalSteps);
-        if (generationHistory.size() > 10) generationHistory.remove(10);
+        if (generationHistory.size() > MAX_GENERATION_HISTORY) generationHistory.remove(MAX_GENERATION_HISTORY);
 
         final List<Bio> nextGen = evolutionManager.breedNextGeneration(bots);
         worldMap.clearResources();
-        for (int i = 0; i < 60; i++) worldMap.spawnFood();
-        for (int i = 0; i < 60; i++) worldMap.spawnPoison();
+        for (int i = 0; i < RESOURCE_SPAWN_COUNT; i++) worldMap.spawnFood();
+        for (int i = 0; i < RESOURCE_SPAWN_COUNT; i++) worldMap.spawnPoison();
 
         if (nextGen.isEmpty()) {
             log.warn("Extinction detected. Resetting to Generation 1.");

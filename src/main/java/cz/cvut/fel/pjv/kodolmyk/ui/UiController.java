@@ -15,6 +15,8 @@ public class UiController {
 
     private static final Logger log = LoggerFactory.getLogger(UiController.class);
     private static final String ROOT_STYLE = "-fx-background-color: #121212; -fx-padding: 20;";
+    private static final int RESOURCE_SPAWN_COUNT = 60;
+    private static final int MAX_SPEED_LEVEL = 5;
 
     private final WorldMap worldMap;
     private SimulationEngine simulationEngine;
@@ -40,7 +42,7 @@ public class UiController {
     public int getSpeedLevel() { return speedLevel; }
 
     /** Increases simulation speed by one level, up to the maximum of 5. */
-    public void incrementSpeed() { if (speedLevel < 5) speedLevel++; }
+    public void incrementSpeed() { if (speedLevel < MAX_SPEED_LEVEL) speedLevel++; }
 
     /** Decreases simulation speed by one level, down to 0 (paused). */
     public void decrementSpeed() { if (speedLevel > 0) speedLevel--; }
@@ -74,8 +76,8 @@ public class UiController {
         speedLevel = 1;
         log.warn("Executing FULL RESET of the simulation environment.");
         worldMap.clearResources();
-        for (int i = 0; i < 60; i++) worldMap.spawnFood();
-        for (int i = 0; i < 60; i++) worldMap.spawnPoison();
+        for (int i = 0; i < RESOURCE_SPAWN_COUNT; i++) worldMap.spawnFood();
+        for (int i = 0; i < RESOURCE_SPAWN_COUNT; i++) worldMap.spawnPoison();
         // Replace the engine instance; the game loop reads it via getSimulationEngine() each tick
         simulationEngine = new SimulationEngine(worldMap);
         rightPanel.resetRecord();

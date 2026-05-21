@@ -8,6 +8,8 @@ import java.util.Random;
  * to create chokepoints that encourage diverse bot movement paths.
  */
 public class WorldMap {
+    private static final int MAX_SPAWN_ATTEMPTS = 100;
+
     private final int width;
     private final int height;
     private final CellType[][] grid;
@@ -92,7 +94,7 @@ public class WorldMap {
     private void spawnResource(final CellType type) {
         int attempts = 0;
         // Cap retries to avoid an infinite loop when the grid is nearly full
-        while (attempts < 100) {
+        while (attempts < MAX_SPAWN_ATTEMPTS) {
             final int x = random.nextInt(width);
             final int y = random.nextInt(height);
             if (grid[x][y] == CellType.EMPTY) {

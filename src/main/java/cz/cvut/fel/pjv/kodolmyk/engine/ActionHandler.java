@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
  */
 public class ActionHandler {
     public static final int HEALTH_PLUS = 10;
+    private static final int MAX_INSTRUCTION_CYCLES = 10;
     private static final Logger log = LoggerFactory.getLogger(ActionHandler.class);
     private final WorldMap worldMap;
 
@@ -34,7 +35,7 @@ public class ActionHandler {
      */
     public void executeBotBehavior(final Bio bot) {
         int executionCycles = 0;
-        while (executionCycles < 10) {
+        while (executionCycles < MAX_INSTRUCTION_CYCLES) {
             executionCycles++;
             final int currentCommand = bot.getGenome().getCommand(bot.getInstructionPointer());
             if (currentCommand < 8) {

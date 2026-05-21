@@ -7,6 +7,7 @@ import java.util.Random;
  */
 public class Genome {
     public static final int MIND_SIZE = 64;
+    private static final int MAX_MUTATIONS = 3;
     private final int[] instructions = new int[MIND_SIZE];
     private final Random random = new Random();
 
@@ -15,7 +16,7 @@ public class Genome {
      */
     public Genome() {
         for (int i = 0; i < MIND_SIZE; i++) {
-            instructions[i] = random.nextInt(64);
+            instructions[i] = random.nextInt(MIND_SIZE);
         }
     }
 
@@ -54,9 +55,9 @@ public class Genome {
      */
     public void mutate() {
         // Limit the number of mutations so offspring remain related to their parent
-        final int mutations = 1 + random.nextInt(3);
+        final int mutations = 1 + random.nextInt(MAX_MUTATIONS);
         for (int i = 0; i < mutations; i++) {
-            instructions[random.nextInt(MIND_SIZE)] = random.nextInt(64);
+            instructions[random.nextInt(MIND_SIZE)] = random.nextInt(MIND_SIZE);
         }
     }
 }

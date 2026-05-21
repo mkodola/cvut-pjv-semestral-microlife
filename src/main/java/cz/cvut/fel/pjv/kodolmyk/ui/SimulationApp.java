@@ -24,6 +24,8 @@ public class SimulationApp extends Application {
     private static final int CELL_SIZE = 18;
     private static final int RIGHT_PANEL_WIDTH = 260;
     private static final int BOTTOM_PANEL_HEIGHT = 160;
+    private static final int INITIAL_RESOURCE_COUNT = 60;
+    private static final int GAME_LOOP_PERIOD_MS = 50;
 
     private final WorldMap worldMap = new WorldMap(GRID_WIDTH, GRID_HEIGHT);
     private UiController uiController;
@@ -40,8 +42,8 @@ public class SimulationApp extends Application {
         final int canvasWidth = GRID_WIDTH * CELL_SIZE;
         final int canvasHeight = GRID_HEIGHT * CELL_SIZE;
 
-        for (int i = 0; i < 60; i++) worldMap.spawnFood();
-        for (int i = 0; i < 60; i++) worldMap.spawnPoison();
+        for (int i = 0; i < INITIAL_RESOURCE_COUNT; i++) worldMap.spawnFood();
+        for (int i = 0; i < INITIAL_RESOURCE_COUNT; i++) worldMap.spawnPoison();
 
         uiController = new UiController(worldMap, new SimulationEngine(worldMap));
         renderer = new SimulationRenderer(worldMap, CELL_SIZE);
@@ -132,7 +134,7 @@ public class SimulationApp extends Application {
             renderer.render(gc, uiController.getSimulationEngine());
             uiController.updatePanels();
         });
-        simulationService.setPeriod(javafx.util.Duration.millis(50));
+        simulationService.setPeriod(javafx.util.Duration.millis(GAME_LOOP_PERIOD_MS));
         simulationService.start();
     }
 }

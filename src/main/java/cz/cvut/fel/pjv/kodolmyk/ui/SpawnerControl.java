@@ -21,6 +21,8 @@ public class SpawnerControl {
             "-fx-background-color: #222222; -fx-text-fill: white; -fx-border-color: #333333; -fx-font-weight: bold;";
     private static final String CLEAR_BTN_STYLE =
             "-fx-background-color: #aa0000; -fx-text-fill: white; -fx-font-weight: bold;";
+    private static final int QUICK_SPAWN_AMOUNT = 10;
+    private static final int GRID_GAP = 8;
 
     private final WorldMap worldMap;
 
@@ -52,12 +54,12 @@ public class SpawnerControl {
         btnAddFood.setStyle(BTN_STYLE);
         btnAddPoison.setStyle(BTN_STYLE);
         btnClearResources.setStyle(CLEAR_BTN_STYLE);
-        btnAddFood.setOnAction(_ -> { for (int i = 0; i < 10; i++) worldMap.spawnFood(); log.info("Manually spawned 10 units of food."); });
-        btnAddPoison.setOnAction(_ -> { for (int i = 0; i < 10; i++) worldMap.spawnPoison(); log.info("Manually spawned 10 units of poison."); });
+        btnAddFood.setOnAction(_ -> { for (int i = 0; i < QUICK_SPAWN_AMOUNT; i++) worldMap.spawnFood(); log.info("Manually spawned 10 units of food."); });
+        btnAddPoison.setOnAction(_ -> { for (int i = 0; i < QUICK_SPAWN_AMOUNT; i++) worldMap.spawnPoison(); log.info("Manually spawned 10 units of poison."); });
         btnClearResources.setOnAction(_ -> { worldMap.clearResources(); log.warn("World map resources cleared by observer."); });
         final GridPane grid = new GridPane();
-        grid.setHgap(8);
-        grid.setVgap(8);
+        grid.setHgap(GRID_GAP);
+        grid.setVgap(GRID_GAP);
         grid.add(btnAddFood, 0, 0);
         grid.add(btnAddPoison, 1, 0);
         // Clear Map spans both columns so it is visually distinct from the spawn buttons

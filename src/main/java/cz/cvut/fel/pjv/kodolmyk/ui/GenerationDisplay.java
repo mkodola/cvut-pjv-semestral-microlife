@@ -13,6 +13,8 @@ import javafx.scene.text.FontWeight;
  */
 public class GenerationDisplay {
 
+    private static final int GENERATION_FONT_SIZE = 36;
+
     private Label generationValueLabel;
 
     /**
@@ -26,7 +28,7 @@ public class GenerationDisplay {
         final Label label = new Label("GENERATION NUMBER:");
         label.setTextFill(Color.GRAY);
         generationValueLabel = new Label("1");
-        generationValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, 36));
+        generationValueLabel.setFont(Font.font("Arial", FontWeight.BOLD, GENERATION_FONT_SIZE));
         generationValueLabel.setTextFill(Color.web("#b8c918"));
         box.getChildren().addAll(label, generationValueLabel);
         return box;
