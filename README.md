@@ -5,6 +5,21 @@
 **Author:** kodolmyk  
 **Repository branch:** main
 
+Migrated from gitlab.fel.cvut.cz (ČVUT FEL course B0B36PJV, semester project) with full history. An earlier prototype is on branch early-prototype.
+
+## Build & Run
+
+Requires JDK 25 and Maven.
+
+```bash
+mvn javafx:run          # run the application
+mvn test                # run the JUnit 5 tests
+mvn package             # build a runnable fat jar in target/
+java -jar target/Kodola_PJV_SEM-1.0-SNAPSHOT.jar
+```
+
+A prebuilt `Evolution Simulator.jar` is also included in the repository root. User documentation: `user_manual.pdf`.
+
 ---
 
 ## 1. High-Level Architecture
@@ -273,6 +288,8 @@ SimulationSnapshot
 ├── int currentGeneration
 ├── int totalSteps
 ├── int mapWidth, mapHeight
+├── List<Integer> generationHistory   (last up-to-10 generation step counts)
+├── int allTimeRecord
 ├── List<BotData>              ← one record per Bio instance
 │   ├── int x, y              (position)
 │   ├── int health
@@ -298,7 +315,8 @@ The file handler receives a `Supplier<SimulationEngine>` rather than a direct en
 User clicks "Save State"
   → FileChooser.showSaveDialog()
   → engineSupplier.get().createSnapshot()
-      → SimulationPersistence.createSnapshot(bots, worldMap, generation, steps)
+      → SimulationPersistence.createSnapshot(bots, worldMap, generation, steps,
+                                              generationHistory, allTimeRecord)
           → stream bots to BotData::new    (copies all fields + full 64-slot genome)
           → scan grid: store cells where type != EMPTY only
              (skipping empty cells compresses the JSON output significantly)
@@ -313,9 +331,9 @@ User clicks "Load State"
   → FileChooser.showOpenDialog()
   → mapper.readValue(file, SimulationSnapshot.class)
   → engineSupplier.get().loadSnapshot(snapshot)
-      → restore currentGeneration, totalSteps
+      → restore currentGeneration, totalSteps, generationHistory, allTimeRecord
       → wipe entire grid to EMPTY, then replay snapshot.modifiedCells
-          (static inner walls written at construction remain as base layer)
+          (walls, food and poison are all restored from the snapshot)
       → SimulationPersistence.deserializeBots(snapshot.getBots())
           → for each BotData:
               construct Bio at recorded position
@@ -329,7 +347,7 @@ User clicks "Load State"
   → onStateLoaded.run()   →  UiController.updatePanels()
 ```
 
-The grid restoration replays only the non-empty cells from the snapshot onto a fully wiped grid. Because `WorldMap.initializeMap()` is not called during load, the permanent outer walls and inner wall segments written at construction time remain intact as the structural base layer. Only dynamic state — food, poison, and user-drawn walls — is overlaid from the snapshot data.
+The grid restoration replays only the non-empty cells from the snapshot onto a fully wiped grid. Every cell — including the outer and inner walls — is first set to `EMPTY`; since walls are non-empty they are stored in the snapshot and come back with food, poison and user-drawn walls. `WorldMap.initializeMap()` is not called during load.
 
 ---
 
