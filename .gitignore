@@ -37,3 +37,7 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### Local / generated ###
+.idea/
+dependency-reduced-pom.xml
+.claude/
